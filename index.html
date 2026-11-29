@@ -951,6 +951,8 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
         .replaceAll('{type}', typeTxt).replaceAll('{pers2}', `${2 * pd}d4`).replaceAll('{pers}', `${pd}d4`)
         .replaceAll('{2h}', 2 * Math.max(1, Math.floor(rank / 2))).replaceAll('{h}', Math.max(1, Math.floor(rank / 2))).replaceAll('{2r}', 2 * rank).replaceAll('{r}', rank)
         .replaceAll('{heal}', healTxt).replaceAll('{5v}', 5 * v).replaceAll('{10v}', 10 * v)
+        .replaceAll("more than twice the spell's rank – 1", `higher than ${2 * rank - 1}`)
+        .replace(/ until the start of your next turn, then [^.]*? until the start of your next turn/, ' until the start of your next turn')
         .replace(/\s+([,.:])/g, '$1').replace(/\s{2,}/g, ' ').trim();
     }
     const cap1 = s => s ? s[0].toUpperCase() + s.slice(1) : s;
@@ -1020,9 +1022,10 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
     } else if (rolled && (per.s.some(Boolean) || per.f.some(Boolean) || per.cf.some(Boolean))) {
       const unaff = `${subj} is unaffected.`;
       const S = sentence(per.s) || unaff, F = sentence(per.f) || unaff, CF = sentence(per.cf) || F;
-      if (cast.defense === 'attack') degrees = [['Critical Success', CF], ['Success', F], ['Failure', S], ['Critical Failure', unaff]];
-      if (cast.defense === 'attack' && (area || cast.targets > 1)) extra.push('Make one spell attack roll and compare it with each creature\'s AC.');
-      else degrees = [['Critical Success', unaff], ['Success', S], ['Failure', F], ['Critical Failure', CF]];
+      if (cast.defense === 'attack') {   // a spell attack roll reads from your roll: a critical hit gives the critical failure results
+        degrees = [['Critical Success', CF], ['Success', F], ['Failure', S], ['Critical Failure', unaff]];
+        if (area || cast.targets > 1) extra.push('Make one spell attack roll and compare it with each creature\'s AC.');
+      } else degrees = [['Critical Success', unaff], ['Success', S], ['Failure', F], ['Critical Failure', CF]];
       if (strength) {
         const untimed = opts.some(({ o }) => o.ph && o.ph.f && !/\{dur/.test(o.ph.f) && o.deg.a !== 'only');
         if (untimed) extra.push(`The curse lasts ${CURSE[strength].f.replace(/^for /, '')} on a failure and ${CURSE[strength].cf.replace(/^for /, '')} on a critical failure.`);
@@ -1105,11 +1108,15 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
     const FOE_EXTRA = new Set(['Damage/persistent', 'Damage/weakness', 'Illusion/unseen', 'Travel/banish', 'Travel/teleport']);
     const hostile = words.filter(o => o.ph && o.deg.a !== 'only' && !o.table && !isDmgWord(o) && !RIDER_SKIP.has(o.id) && !/^Curse\/curse /.test(o.id)
       && (ACTS_ON_FOES.has(o.root) || FOE_EXTRA.has(o.id)));
-    const helps = words.filter(o => o.ph && o.deg.a === 'only' && !o.table && !RIDER_SKIP.has(o.id));
+    // boons are words that strengthen a creature for the duration you buy
+    const helps = words.filter(o => o.ph && o.deg.a === 'only' && !o.table && !RIDER_SKIP.has(o.id) && /\{dur/.test(o.ph.e || '') && /\b(The target|target's|Allies)\b/.test(o.ph.e || ''));
+    // a word that acts on "the area" needs an area
+    const needsArea = (o, def) => !!o.ph && (/\barea\b/.test(o.ph.always || '') || (def === 'auto' && /\barea\b/.test(o.ph.e || '')));
     const lasting = hostile.filter(o => o.ph.f && /\{dur/.test(o.ph.f));
     const kinds = ['damage', 'damage', 'control', 'boon', 'curse', 'summon'];
+    const first = pickOne(kinds);   // stay with one kind for a while, so kinds that fit less often still come up
     for (let tries = 0; tries < 400; tries++) {
-      const k = pickOne(kinds), w = [];
+      const k = tries < 150 ? first : pickOne(kinds), w = [];
       const value = o => (o.valued ? { v: 1 + Math.floor(Math.random() * Math.min(3, maxR)) } : {});
       const c = { ...blank(), level, defChosen: true };
       if (k === 'damage') {
@@ -1118,7 +1125,7 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
         if (chance(.55) && hostile.length) { const r = pickOne(hostile); w.push({ o: r.id, ...value(r), ...(chance(.3) && r.ph.cf ? { crit: true } : {}) }); }
         c.ds = 1;   // sized to the budget below
         if (chance(.45)) { c.shape = pickOne(['burst', 'burst', 'cone', 'line', 'emanation']); c.size = { burst: pickOne([10, 15, 20]), cone: pickOne([15, 30]), line: pickOne([30, 60, 120]), emanation: pickOne([10, 15, 20]) }[c.shape]; }
-        c.range = c.shape === 'emanation' || c.shape === 'cone' || c.shape === 'line' ? 'self' : pickOne(['30', '30', '60', '120', 'touch']);
+        c.range = c.shape === 'emanation' || c.shape === 'cone' || c.shape === 'line' ? 'self' : c.shape === 'burst' ? pickOne(['30', '60', '120']) : pickOne(['30', '30', '60', '120', 'touch']);
       } else if (k === 'control') {
         const n = chance(.4) ? 2 : 1;
         for (let i = 0; i < n; i++) { const r = pickOne(hostile); if (r && !w.some(x => x.o === r.id)) w.push({ o: r.id, ...value(r) }); }
@@ -1141,7 +1148,7 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
         c.range = pickOne(['touch', '30', '30', '60']);
       } else {
         const lv = SUMMON_LV.filter((v, i) => i + 1 <= maxR).slice(-2);   // summons and forms at or near your highest rank
-        if (chance(.7)) { w.push({ o: 'Summon/creature', v: pickOne(lv) }); c.duration = 'sustained'; }
+        if (chance(.6)) { w.push({ o: 'Summon/creature', v: pickOne(lv) }); c.duration = 'sustained'; }
         else {   // a battle form preset of your tradition, heightened toward your highest rank
           const fp = FD.presets.filter(p => p.rank <= maxR && p.rank >= 2 && p.trads.includes(tr) && FD.kinds[p.form.kind].includes(tr));
           if (!fp.length) continue;
@@ -1158,6 +1165,9 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
       const rolls = a.filter(x => x !== 'auto');
       c.defense = k === 'boon' || k === 'summon' ? (a.includes('auto') ? 'auto' : a[0]) : (rolls.length ? pickOne(rolls) : a[0]);
       if (c.defense === 'auto' && k !== 'damage') c.hostile = w.some(x => O[x.o].deg.a === 'any') && k !== 'boon';
+      if (!c.shape && w.some(x => needsArea(O[x.o], c.defense))) {
+        c.shape = 'burst'; c.size = pickOne([10, 15, 20]); if (c.range === 'touch') c.range = '30';
+      }
       const sv = cast; cast = c;
       let ok = false, r;
       try {
