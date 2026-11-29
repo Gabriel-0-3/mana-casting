@@ -288,7 +288,7 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
           <div style="margin-top:14px">
             <div class="f-label">Casting time</div>
             <div class="seg" id="actSeg"></div>
-            <p class="hint">1 action or a reaction adds the spell's rank. 3 actions refund half the rank (rounded up), 1 minute the rank, 10 minutes 1 and a half times the rank (rounded up), and 1 hour 2 × the rank. A spell that buys anything costs at least 1 mana.</p>
+            <p class="hint">1 action or a reaction adds the spell's rank. 3 actions refund half the rank (rounded up), 1 minute the rank, 10 minutes the rank plus half the rank (rounded up), and 1 hour 2 × the rank. A spell that buys anything costs at least 1 mana.</p>
           </div>
           <div class="row" style="margin-top:14px">
             <label class="f">Range
@@ -443,7 +443,7 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
     (f.senses || []).forEach(s => add(s[0].toUpperCase() + s.slice(1), FORM_SENSE[s] || 0));
     if (f.hands) add('Hands', 0.5);
     if (f.speech) add('Speech', 0.5);
-    if (f.tough) add(cfg.die0 ? 'Tough (25% more Hit Points)' : 'Tough (double temporary HP)', 1);
+    if (f.tough) add(cfg.die0 ? 'Tough (+4 Hit Points per level)' : 'Tough (double temporary HP)', 1);
     const atk = f.atk || [];
     if (!atk.length) add('No attacks', -1);
     atk.forEach((a, i) => {
@@ -596,7 +596,7 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
       const r = Math.max(rankOf(pre), formRank), coreRank = Math.max(rankOf(core), formRank);
       const cr = cast.level ? Math.min(r, maxRank(cast.level)) : r;   // casting time uses the cast's rank, capped at your highest
       const tm = timeMod(cast.actions, cr);
-      if (tm) lines.push([({ '1': '1 action (+ rank)', reaction: 'Reaction (+ rank)', '3': '3 actions (– half the rank, rounded up)', '1 minute': '1 minute (– rank)', '10 minutes': '10 minutes (– 1 and a half × rank, rounded up)', '1 hour': '1 hour (– 2 × rank)' })[String(cast.actions)], tm]);
+      if (tm) lines.push([({ '1': '1 action (+ rank)', reaction: 'Reaction (+ rank)', '3': '3 actions (– half the rank, rounded up)', '1 minute': '1 minute (– rank)', '10 minutes': '10 minutes (– rank plus half rank, rounded up)', '1 hour': '1 hour (– 2 × rank)' })[String(cast.actions)], tm]);
       // Reach Spell and Widen Spell take half the spell's rank (rounded up) off the range or area, never below 0.
       let shape = 0;
       if (cast.reach && rc > 0) { const v = Math.min(rc, Math.ceil(cr / 2)); shape += v; lines.push(['Reach Spell', -v]); }
@@ -802,7 +802,7 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
     out.push(`AC ${k.ac}; Fort +${sv('fortitude')}, Ref +${sv('reflex')}, Will +${sv('will')}${f.saves.length ? '; +2 status to saves against ' + listJoin(f.saves) : ''}.`);
     const imm = [...T.pkg.filter(p => PKG_TEXT[p]).map(p => PKG_TEXT[p]), ...f.imm];
     const weak = [...T.pkg.filter(p => p.startsWith('weakness to ')).map(p => p.slice(12)), ...f.weak];
-    let hp = `HP ${f.tough ? Math.round(k.hp * 1.25) : k.hp}${T.pkg.includes('void healing') ? ', void healing' : ''}`;
+    let hp = `HP ${f.tough ? k.hp + Math.max(2, 4 * L) : k.hp}${T.pkg.includes('void healing') ? ', void healing' : ''}`;
     if (imm.length) hp += `; Immunities ${imm.join('; ')}`;
     if (f.res.length) hp += `; Resistances ${f.res.map(r => r === 'physical' ? `physical ${V.phys}` : `${r} ${V.res}`).join(', ')}`;
     if (weak.length) hp += `; Weaknesses ${weak.map(w => `${w} ${V.res}`).join(', ')}`;
@@ -907,7 +907,7 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
     const abil = { ...Freeform.FORM_ABIL, ...(creature ? Freeform.CREATURE_ABIL : {}) };
     return `<div class="formbox">${top}` +
         `<div class="sub">Movement (feet)</div><div class="row">${['land', 'climb', 'swim', 'burrow', 'fly'].map(k => `<label class="f">${k === 'land' ? 'Speed' : cap(k)} <select data-f="${k}" ${W}>${opt(SPEEDS.includes(f[k]) ? SPEEDS : [...SPEEDS, f[k]].sort((a, b) => a - b), f[k], v => v ? v + ' feet' : 'none')}</select></label>`).join('')}</div>` +
-        `<div class="sub">Senses and body</div><div class="checks">${Object.keys(Freeform.FORM_SENSE).map(s => chk('sense', f.senses.includes(s), `${s} +${half(Freeform.FORM_SENSE[s])}`, `${W} data-t="${s}"`)).join('')}${chk('hands', f.hands, 'hands +1 pt', W)}${chk('speech', f.speech, 'speech +1 pt', W)}${chk('tough', f.tough, creature ? 'tough (25% more Hit Points) +2 pts' : 'tough (double temporary HP) +2 pts', W)}</div>` +
+        `<div class="sub">Senses and body</div><div class="checks">${Object.keys(Freeform.FORM_SENSE).map(s => chk('sense', f.senses.includes(s), `${s} +${half(Freeform.FORM_SENSE[s])}`, `${W} data-t="${s}"`)).join('')}${chk('hands', f.hands, 'hands +1 pt', W)}${chk('speech', f.speech, 'speech +1 pt', W)}${chk('tough', f.tough, creature ? 'tough (+4 Hit Points per level) +2 pts' : 'tough (double temporary HP) +2 pts', W)}</div>` +
         `<div class="sub">Abilities</div><div class="checks">${Object.keys(abil).map(s => chk('abil', A.has(s), `${s} +${half(abil[s])}`, `${W} data-t="${s}"`)).join('')}</div>` +
         (A.has('breath') ? `<div class="row" style="margin-top:8px"><label class="f">Breath damage <select data-f="breathType" ${W}>${opt([...ENERGY, ...PHYS], f.breathType || 'fire')}</select></label><label class="f">Breath save <select data-f="breathSave" ${W}>${opt(['reflex', 'fortitude', 'will'], f.breathSave || 'reflex')}</select></label></div>` : '') +
         (A.has('damage aura') ? `<div class="row" style="margin-top:8px"><label class="f">Aura damage <select data-f="auraType" ${W}>${opt([...ENERGY, ...PHYS], f.auraType || 'fire')}</select></label></div>` : '') +
@@ -1568,7 +1568,7 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
     let kv = '';
     if (res.free) kv += `<dt>Cantrip</dt><dd>potency ${res.allowance}${res.spare ? `, ${res.spare} unused` : ', all used'}</dd>`;
     if (res.kind === 'prepared' && res.mana) kv += `<dt>To bind it</dt><dd>${res.lock} mana from your pool (+${Math.floor(res.lock / 4)} from binding)</dd>`;
-    if (res.mana) kv += `<dt>Share of pool</dt><dd>${Math.round(100 * spent / pool)}% of ${pool}</dd>`;
+    if (res.mana) kv += `<dt>Share of pool</dt><dd>${spent} of ${pool} mana</dd>`;
     $('#sKv').innerHTML = kv;
     $('#block').innerHTML = blockHTML(c);
     $('#sBd').innerHTML = (res.lines.length ? res.lines.map(([n, v]) => `<tr><td>${esc(n)}</td><td>${v === null ? '' : (v > 0 ? '+' : '') + fmt(v)}</td></tr>`).join('') : '<tr><td>Nothing added yet</td><td>0</td></tr>')
