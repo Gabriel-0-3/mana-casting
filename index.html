@@ -261,7 +261,7 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
               <select id="shape"><option value="">None (targets)</option><option value="burst">Burst</option><option value="emanation">Emanation</option><option value="cone">Cone</option><option value="line">Line</option></select>
             </label>
           </div>
-          <div class="f-label" style="margin-top:16px">Words <span style="text-transform:none;letter-spacing:0;font-weight:400">— effects apply in this order</span></div>
+          <div class="f-label" style="margin-top:16px">Words <span style="text-transform:none;letter-spacing:0;font-weight:400">(effects apply in this order)</span></div>
           <div class="castwords" id="castWords"></div>
           <div id="formBox"></div>
           <div class="pickbar">
@@ -1506,7 +1506,7 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
     const curseable = cast.words.some(x => { const o = O[x.o]; return !(o.root === 'Damage' && !['persistent', 'weakness'].includes(o.n)) && !/^Curse\/curse /.test(x.o) && x.o !== 'Curse/only when'; });
     if (hasFormat && !curseable) warn += `<div class="warn">The curse has nothing to make last. Damage is instant, so a curse needs at least one lasting word: a condition, weakness, persistent damage, doom, ill luck, a form, or another effect. As built, the curse mana is wasted.</div>`;
     if (res.durTooLong) warn += `<div class="warn">A word in this spell can last at most ${({ '10 minutes': '10 minutes', day: 'until your next daily preparations' })[res.durTooLong]} on a creature${res.durTooLong === '10 minutes' ? ' (until your next daily preparations at rank 7 or higher)' : ''}. On an object, there's no limit.</div>`;
-    if (cast.free && res.freeProblems) warn += `<div class="warn">This can't be a cantrip: ${esc(res.freeProblems.join('; '))}. Free words can cost up to ${C.freeLimit(cast.level)} mana at level ${cast.level}.</div>`;
+    if (cast.free && res.freeProblems) warn += `<div class="warn">This can't be a cantrip: ${esc(res.freeProblems.join('; '))}. Cantrip words can cost up to ${C.freeLimit(cast.level)} mana at level ${cast.level}.</div>`;
     if (cast.words.some(x => { const o = O[x.o]; return o.root === 'Damage' && !['persistent', 'weakness'].includes(o.n); }) && !cast.ds) warn += `<div class="warn">This spell has a damage type but no damage dice, so it deals no damage. Buy dice${cast.free ? ' with the cantrip\'s potency' : ''}.</div>`;
     // combinations that cost mana for nothing, or that don't make sense at the table
     {
