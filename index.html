@@ -57,6 +57,13 @@ select:focus, input:focus, button:focus-visible { outline: 2px solid var(--accen
 .seg button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 500 14px "IBM Plex Sans", sans-serif; padding: 7px 12px; border-radius: 8px; cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .checks { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; }
+details.opts { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+details.opts summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+details.opts .sub { margin: 12px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+details.opts label.f { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+details.opts label.f select { max-width: 100%; }
+details.opts .checks { margin-top: 6px; font-size: 14px; }
+details.opts .ochk .hint { font-size: 12px; }
 .checks label { display: inline-flex; gap: 7px; align-items: center; cursor: pointer; }
 .checks input { width: 17px; height: 17px; accent-color: var(--accent); }
 .hint { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
@@ -281,10 +288,11 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
             <label class="f">Caster level
               <div class="step"><button data-d="-1" data-t="level" aria-label="Lower level">–</button><output id="levelOut" class="mono">1</output><button data-d="1" data-t="level" aria-label="Raise level">+</button></div>
             </label>
-            <label class="f">Class
+            <label class="f">Caster
               <select id="kindSel"></select>
             </label>
           </div>
+          <details class="opts" id="optsBox" style="margin-top:12px"><summary>Feats and items</summary><div id="optsBody"></div></details>
           <div style="margin-top:14px">
             <div class="f-label">Casting time</div>
             <div class="seg" id="actSeg"></div>
@@ -545,8 +553,18 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
       }
       const lines = []; let core = 0, extra = 0;
       const cursed = cast.words.some(x => /^Curse\/curse /.test(x.o));
+      const md = cast.mods || {}; let sphereUsed = 0; const paid = {};
       for (const x of cast.words) {
         let c = optCost(x, cast.incap);
+        const notes = [];
+        if (c > 0 && !O[x.o].table) {   // feat and item discounts apply before a word doubles in an area
+          const d = md.disc && md.disc[x.o];
+          if (d) { const n = Math.min(d[0], c - d[2]); if (n > 0) { c -= n; notes.push(`${d[1]} –${n}`); } }
+          else if (md.sphere && O[x.o].root === md.sphere && sphereUsed < 2 && c > 0) { c -= 1; sphereUsed++; notes.push('Sphere Adept –1'); }
+          const lx = md.lex && md.lex.includes(x.o);
+          if (lx && c > 1) { c -= 1; notes.push('word lexicon –1'); }
+        }
+        paid[x.o] = [c, cast.area && AREA_DOUBLE(O[x.o]) ? 2 : 1];
         if (x.o === 'Curse/release' && !cursed) c = 0;     // release only discounts a curse
         if (x.o === 'Curse/only when' && !cursed && (!cast.duration || cast.duration === 'inst') && !cast.sustained) c = 0;   // only when needs a lasting effect
         if (cast.area && AREA_DOUBLE(O[x.o])) c *= 2;
@@ -574,7 +592,11 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
           } else lines.push([label(x), c]);
           continue;
         }
-        lines.push([label(x) + (x.crit ? ' (critical only)' : '') + (cast.area && AREA_DOUBLE(O[x.o]) && c ? ' (doubled in an area)' : ''), c]);
+        lines.push([label(x) + (x.crit ? ' (critical only)' : '') + (notes.length ? ` (${notes.join(', ')})` : '') + (cast.area && AREA_DOUBLE(O[x.o]) && c ? ' (doubled in an area)' : ''), c]);
+      }
+      if (md.pair && paid[md.pair[0]] && paid[md.pair[1]] && md.pair[0] !== md.pair[1]) {   // Resonant Pair: the cheaper word costs half, rounded down
+        const [a, b] = md.pair.map(k => paid[k]), low = a[0] <= b[0] ? a : b, cut = (low[0] - Math.floor(low[0] / 2)) * low[1];
+        if (cut > 0) { core -= cut; lines.push(['Resonant Pair', -cut]); }
       }
       if (cast.trigger) { core += TRIGGER; lines.push(['Trigger', TRIGGER]); }
       if (cast.sacrifice) { const sv = -cast.sacrifice * (cast.sacRank || 1); core += sv; lines.push([`Sacrifice ${cast.sacrifice > 1 ? cast.sacrifice + ' creatures' : '1 creature'} from rank ${cast.sacRank || 1} summons`, sv]); }
@@ -594,9 +616,11 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
       const formRank = Math.max(0, ...cast.words.filter(x => O[x.o].table === 'Form').map(x => x.v || 1),
         ...cast.words.filter(x => O[x.o].table === 'Summon').map(x => summonRank(x)));   // a summon is never lower than its rank either
       const r = Math.max(rankOf(pre), formRank), coreRank = Math.max(rankOf(core), formRank);
-      const cr = cast.level ? Math.min(r, maxRank(cast.level)) : r;   // casting time uses the cast's rank, capped at your highest
-      const tm = timeMod(cast.actions, cr);
-      if (tm) lines.push([({ '1': '1 action (+ rank)', reaction: 'Reaction (+ rank)', '3': '3 actions (– half the rank, rounded up)', '1 minute': '1 minute (– rank)', '10 minutes': '10 minutes (– rank plus half rank, rounded up)', '1 hour': '1 hour (– 2 × rank)' })[String(cast.actions)], tm]);
+      const capR = cast.maxR != null ? cast.maxR : maxRank(cast.level);
+      const cr = cast.level ? Math.max(1, Math.min(r, capR)) : r;   // casting time uses the cast's rank, capped at your highest
+      let tm = timeMod(cast.actions, cr);
+      if (md.rapid && ['1', 'reaction'].includes(String(cast.actions))) tm = Math.ceil(cr / 2);   // Rapid Incantation
+      if (tm) lines.push([(md.rapid ? { '1': '1 action (Rapid Incantation: + half the rank, rounded up)', reaction: 'Reaction (Rapid Incantation: + half the rank, rounded up)' } : {})[String(cast.actions)] || ({ '1': '1 action (+ rank)', reaction: 'Reaction (+ rank)', '3': '3 actions (– half the rank, rounded up)', '1 minute': '1 minute (– rank)', '10 minutes': '10 minutes (– rank plus half rank, rounded up)', '1 hour': '1 hour (– 2 × rank)' })[String(cast.actions)], tm]);
       // Reach Spell and Widen Spell take half the spell's rank (rounded up) off the range or area, never below 0.
       let shape = 0;
       if (cast.reach && rc > 0) { const v = Math.min(rc, Math.ceil(cr / 2)); shape += v; lines.push(['Reach Spell', -v]); }
@@ -1068,7 +1092,8 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
     const sustained = cast.duration === 'sustained';
     return { words: cast.words, actions: cast.actions, range: cast.range, area, targets: area ? 1 : cast.targets,
       duration: sustained ? '1 minute' : cast.duration, sustained, hostile: cast.hostile, incap: cast.incap,
-      ds: cast.ds, hs: cast.hs, level: cast.level, trigger: cast.trigger, sacrifice: cast.sacrifice, sacRank: cast.sacRank || 1, free: cast.free, reach: cast.reach, widen: cast.widen };
+      ds: cast.ds, hs: cast.hs, level: cast.level, trigger: cast.trigger, sacrifice: cast.sacrifice, sacRank: cast.sacRank || 1, free: cast.free, reach: cast.reach, widen: cast.widen,
+      maxR: maxRankOf(cast.level), mods: mods() };
   }
   const CLASSES = {
     animist: ['Animist', 'prepared', 4, 1, 'half', 'divine'], bard: ['Bard', 'spontaneous', 8, 2, 'half', 'occult'],
@@ -1077,17 +1102,46 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
     oracle: ['Oracle', 'spontaneous', 8, 2, 'half', 'divine'], psychic: ['Psychic', 'spontaneous', 4, 1, 'half', 'occult'],
     sorcerer: ['Sorcerer', 'spontaneous', 8, 2, 'half', ''], summoner: ['Summoner', 'spontaneous', 4, 1, 'half', ''],
     witch: ['Witch', 'prepared', 6, 2, 'level', ''], wizard: ['Wizard', 'prepared', 6, 2, 'level', 'arcane'] };
+  // Mana archetypes and official spellcasting archetypes: [name, kind, mana per archetype rank, Refocus per rank, incantations at Basic, word list]
+  Object.assign(CLASSES, {
+    battle: ['Battle weaver', 'spontaneous', 4, 1, 'a1', '', ['Burn', 'Freeze', 'Shock', 'Empower', 'Topple', 'Vault', 'Mark', 'Hasten']],
+    ward: ['Wardbinder', 'prepared', 4, 2, 'a2', '', ['Protect', 'Brace', 'Transfer', 'Heal', 'Resist', 'Fortify', 'Shackle', 'Anchor']],
+    thief: ['Mana thief', 'spontaneous', 3, 1, 'a1', '', ['Disguise', 'Fabricate', 'Hinder', 'Mark', 'Blur', 'Vanish', 'Sap', 'Dispel']],
+    archprep: ['Spellcasting archetype (prepared)', 'prepared', 4, 1, 'a1', '', null],
+    archrep: ['Spellcasting archetype (repertoire)', 'spontaneous', 4, 1, 'a1', '', null] });
   const clsKey = () => CLASSES[$('#kindSel').value] ? $('#kindSel').value : 'wizard';
+  const isArch = () => /^a/.test(CLASSES[clsKey()][4]);
+  const archWords = () => CLASSES[clsKey()][6] || null;
+  const archRank = l => (l >= 20 ? 8 : l >= 18 ? 7 : l >= 16 ? 6 : l >= 14 ? 5 : l >= 12 ? 4 : l >= 8 ? 3 : l >= 6 ? 2 : l >= 4 ? 1 : 0);
   const kindOf = () => CLASSES[clsKey()][1];
-  const poolOf = level => CLASSES[clsKey()][2] * level;
-  const refocusOf = level => CLASSES[clsKey()][3] * Freeform.maxRank(level);
-  const incOf = level => CLASSES[clsKey()][4] === 'level' ? level + 2 : Math.ceil(level / 2 + 1);
+  // feats and items the caster has (saved in this browser)
+  let OPTS = {}; try { OPTS = JSON.parse(store.get('ff-opts') || '{}') || {}; } catch (e) { OPTS = {}; }
+  const RING = { lesser: 4, moderate: 6, greater: 10, major: 14 };
+  const maxRankOf = level => (isArch() ? archRank(level) : Freeform.maxRank(level));
+  const poolOf = level => (isArch() ? CLASSES[clsKey()][2] * (clsKey() === 'archprep' && OPTS.breadth ? 1.5 : 1) * archRank(level) : CLASSES[clsKey()][2] * level + (OPTS.overflow ? level : 0)) + (RING[OPTS.ring] || 0);
+  const refocusOf = level => CLASSES[clsKey()][3] * maxRankOf(level) + (!isArch() && OPTS.well ? maxRankOf(level) : 0);
+  const incOf = level => { const k = CLASSES[clsKey()][4]; if (k === 'level') return level + 2; if (k === 'half') return Math.ceil(level / 2 + 1);
+    if (level < 4) return 0; return (k === 'a2' ? 2 : 1) + (level >= 12 ? 1 : 0) + (level >= 18 ? 1 : 0); };
+  const fatigueAt = level => { const p = poolOf(level); if (clsKey() === 'thief') return p; return p / 2 + (!isArch() && OPTS.deep ? level : 0) + (OPTS.belt ? level : 0); };
+  function mods() {
+    const m = { disc: {}, lex: [] };
+    const wm = OPTS.mastery && !isArch() ? O[OPTS.mastery] : null;
+    if (wm) m.disc[wm.id] = [cast.level >= 12 ? 2 : 1, 'Word Mastery', 0];
+    if (clsKey() === 'thief' && OPTS.sapping) m.disc['Unmake/sap'] = [1, 'Sapping Words', 0];
+    if (!isArch() && OPTS.sphere) m.sphere = OPTS.sphere;
+    if (!isArch() && OPTS.pairA && OPTS.pairB) m.pair = [OPTS.pairA, OPTS.pairB];
+    if (!isArch() && OPTS.rapid) m.rapid = true;
+    ['lexA', 'lexB'].forEach(k => { if (OPTS[k]) m.lex.push(OPTS[k]); });
+    return m;
+  }
   function priceAll() {
     const pc = pricing(), res = C.price(pc);
     const kind = kindOf();
     const changes = kind === 'spontaneous' ? cast.changes : 0;
-    const mana = res.mana + changes;
+    const mana = res.mana + changes + (!isArch() && OPTS.quiet && !res.free && res.mana > 0 ? 1 : 0);
     if (changes) res.lines.push([`${changes} change${changes > 1 ? 's' : ''} on the fly`, changes]);
+    const quiet = !isArch() && OPTS.quiet && !res.free && res.mana > 0 ? 1 : 0;
+    if (quiet) res.lines.push(['Quiet Casting (subtle)', 1]);
     const lockNeed = mana ? Math.ceil(mana * 4 / 5 - 1e-9) : 0;   // smallest L with L + floor(L/4) >= mana
     let L = lockNeed; while (L + Math.floor(L / 4) < mana) L++;
     while (L > 0 && (L - 1) + Math.floor((L - 1) / 4) >= mana) L--;
@@ -1110,7 +1164,7 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
     return a.length === 2 && sep === ', ' ? `${a[0]} and ${a[1]}` : a.slice(0, -1).join(sep) + `${sep}and ` + a[a.length - 1];
   }
   function compose() {
-    const res = priceAll(), pc = res.pc, maxR = Freeform.maxRank(cast.level);
+    const res = priceAll(), pc = res.pc, maxR = Math.max(1, maxRankOf(cast.level));
     const rank = Math.max(1, Math.min(res.rank, maxR));
     const opts = cast.words.map(x => ({ x, o: O[x.o] }));
     const dmgTypes = opts.filter(({ o }) => o.root === 'Damage' && !['persistent', 'weakness'].includes(o.n)).map(({ o }) => o.n);
@@ -1317,10 +1371,10 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
   const isDmgWord = o => o.root === 'Damage' && !['persistent', 'weakness'].includes(o.n);
   const RIDER_SKIP = new Set(['Curse/affliction', 'Curse/only when', 'Curse/release', 'Curse/contagion']);
   function randomCast() {
-    const level = cast.level, maxR = Freeform.maxRank(level), kind = kindOf();
+    const level = cast.level, maxR = Math.max(1, maxRankOf(level)), kind = kindOf();
     const pool = poolOf(level);
     const tr = $('#tradSel').value || pickOne(TRADS);
-    const words = Object.values(O).filter(o => o.t.includes(tr));
+    const words = Object.values(O).filter(o => (archWords() ? archWords().includes(o.label) : o.t.includes(tr)));
     // riders and control effects come from the spheres that act on enemies
     const ACTS_ON_FOES = new Set(['Condition', 'Mind', 'Move', 'Curse']);
     const FOE_EXTRA = new Set(['Damage/persistent', 'Damage/weakness', 'Illusion/unseen', 'Travel/banish', 'Travel/teleport']);
@@ -1331,7 +1385,7 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
     // a word that acts on "the area" needs an area
     const needsArea = (o, def) => !!o.ph && (/\barea\b/.test(o.ph.always || '') || (def === 'auto' && /\barea\b/.test(o.ph.e || '')));
     const lasting = hostile.filter(o => o.ph.f && /\{dur/.test(o.ph.f));
-    const kinds = ['damage', 'damage', 'control', 'boon', 'curse', 'summon'];
+    const kinds = archWords() ? ['damage', 'damage', 'control', 'boon'] : ['damage', 'damage', 'control', 'boon', 'curse', 'summon'];
     const first = pickOne(kinds);   // stay with one kind for a while, so kinds that fit less often still come up
     for (let tries = 0; tries < 400; tries++) {
       const k = tries < 150 ? first : pickOne(kinds), w = [];
@@ -1380,9 +1434,10 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
           w.push({ o: 'Form/battle form', v: Math.max(p.rank, maxR - Math.floor(Math.random() * 2)), form: { ...clone(p.form), preset: p.name } }); c.duration = '1 minute'; c.range = 'self';
         }
       }
-      if (!w.length || !w.every(x => O[x.o].t.includes(tr))) continue;
+      if (!w.length || (!archWords() && !w.every(x => O[x.o].t.includes(tr)))) continue;
       const fam = w.map(x => O[x.o].label.replace(/ \(.*\)$/, ''));
       if (new Set(fam).size < fam.length) continue;   // no two tiers of the same word
+      if (archWords() && w.some(x => !archWords().includes(O[x.o].label))) continue;   // archetypes use only their own words
       c.words = w;
       c.actions = pickOne(['2', '2', '2', '2', '3', '1']);
       const a = allowedDefenses(w);
@@ -1440,9 +1495,36 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
     if (k === 'free' && cast.free && cast.words.length === 1 && !cast.ds) { const o = O[cast.words[0].o]; if (o.root === 'Damage' && !['persistent', 'weakness'].includes(o.n)) cast.ds = Freeform.maxRank(cast.level) + 1; }
     changed();
   });
-  $('#kindSel').innerHTML = Object.entries(CLASSES).map(([k, c]) => `<option value="${k}">${c[0]} (${c[2]} × level)</option>`).join('');
+  $('#kindSel').innerHTML = '<optgroup label="Mana caster classes">' + Object.entries(CLASSES).filter(([, c]) => !/^a/.test(c[4])).map(([k, c]) => `<option value="${k}">${c[0]} (${c[2]} × level)</option>`).join('') +
+    '</optgroup><optgroup label="Mana archetypes">' + ['battle', 'ward', 'thief'].map(k => `<option value="${k}">${CLASSES[k][0]} (${CLASSES[k][2]} × archetype rank)</option>`).join('') +
+    '</optgroup><optgroup label="Spellcasting archetypes">' + ['archprep', 'archrep'].map(k => `<option value="${k}">${CLASSES[k][0]} (4 × archetype rank)</option>`).join('') + '</optgroup>';
   { const old = store.get('ff-class') || ({ prepared: 'wizard', spontaneous: 'sorcerer' })[store.get('ff-kind')] || 'wizard'; $('#kindSel').value = CLASSES[old] ? old : 'wizard'; }
-  $('#kindSel').onchange = () => { store.set('ff-class', $('#kindSel').value); const t = CLASSES[clsKey()][5]; if (t) { $('#tradSel').value = t; store.set('ff-trad', t); renderPick(); } render(); };
+  $('#kindSel').onchange = () => { store.set('ff-class', $('#kindSel').value); const t = CLASSES[clsKey()][5]; if (t) { $('#tradSel').value = t; store.set('ff-trad', t); } $('#tradSel').disabled = !!archWords(); renderPick(); renderOpts(); render(); };
+  // ---------- feats and items ----------
+  function renderOpts() {
+    const arch = isArch(), k = clsKey();
+    const wordOpts = (sel, f) => '<option value="">none</option>' + Object.values(O).filter(f).sort((a, b) => a.label.localeCompare(b.label)).map(o => `<option value="${esc(o.id)}" ${o.id === sel ? 'selected' : ''}>${esc(o.label)} (${esc(costText(o))})</option>`).join('');
+    const masteryOK = o => o.c >= 1 && !o.table;
+    const chkO = (key, label, hint) => `<label class="ochk"><input type="checkbox" data-opt="${key}" ${OPTS[key] ? 'checked' : ''}> ${label}${hint ? ` <span class="hint">${hint}</span>` : ''}</label>`;
+    let h = '';
+    if (!arch) {
+      h += `<div class="sub">Mana Caster feats</div>` +
+        `<label class="f">Word Mastery <select data-opt="mastery">${wordOpts(OPTS.mastery, masteryOK)}</select></label>` +
+        `<label class="f">Sphere Adept <select data-opt="sphere"><option value="">none</option>${data.roots.map(r => `<option value="${esc(r.n)}" ${OPTS.sphere === r.n ? 'selected' : ''}>${esc(r.label)}</option>`).join('')}</select></label>` +
+        `<label class="f">Resonant Pair <select data-opt="pairA">${wordOpts(OPTS.pairA, o => !o.table)}</select> <select data-opt="pairB">${wordOpts(OPTS.pairB, o => !o.table)}</select></label>` +
+        `<div class="checks">${chkO('rapid', 'Rapid Incantation', '1-action spells add half the rank')}${chkO('quiet', 'Quiet Casting', '+1 mana, subtle')}${chkO('deep', 'Deep Reserves')}${chkO('overflow', 'Overflowing Pool')}${chkO('well', 'Mana Well')}</div>`;
+    } else if (k === 'thief') h += `<div class="sub">Mana thief feats</div><div class="checks">${chkO('sapping', 'Sapping Words', 'sap costs 1 less')}</div>`;
+    else if (k === 'archprep') h += `<div class="checks">${chkO('breadth', 'Breadth feat', '6 × archetype rank')}</div>`;
+    h += `<div class="sub">Items</div>` +
+      `<label class="f">Reserve ring <select data-opt="ring"><option value="">none</option>${Object.entries(RING).map(([g, v]) => `<option value="${g}" ${OPTS.ring === g ? 'selected' : ''}>${g} (+${v})</option>`).join('')}</select></label>` +
+      `<label class="f">Word lexicon <select data-opt="lexA">${wordOpts(OPTS.lexA, o => o.c >= 2 && !o.table)}</select> <select data-opt="lexB" title="Greater lexicon only">${wordOpts(OPTS.lexB, o => o.c >= 2 && !o.table)}</select></label>` +
+      `<div class="checks">${chkO('belt', 'Belt of deep reserves')}</div>` +
+      `<p class="hint" style="margin:8px 0 0">These change prices, your pool, Refocus, and when you become fatigued. A word lexicon's words must share its sphere.</p>`;
+    $('#optsBody').innerHTML = h;
+    const n = Object.entries(OPTS).filter(([, v]) => v).length;
+    $('#optsBox').querySelector('summary').textContent = n ? `Feats and items (${n})` : 'Feats and items';
+  }
+  $('#optsBody').onchange = e => { const el = e.target.closest('[data-opt]'); if (!el) return; OPTS[el.dataset.opt] = el.type === 'checkbox' ? el.checked : el.value; store.set('ff-opts', JSON.stringify(OPTS)); renderOpts(); render(); };
   $('#tradSel').value = store.get('ff-trad') || '';
   $('#tradSel').onchange = () => { store.set('ff-trad', $('#tradSel').value); renderPick(); };
 
@@ -1453,7 +1535,8 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
     let html = '';
     for (const r of data.roots) {
       if (k && k !== r.n) continue;
-      const list = r.opts.filter(o => (!tr || o.t.includes(tr)) && (!q || r.label.toLowerCase().includes(q) || o.label.toLowerCase().includes(q) || o.n.toLowerCase().includes(q) || (o.e || '').toLowerCase().includes(q)));
+      const aw = archWords();
+      const list = r.opts.filter(o => (aw ? aw.includes(o.label) : (!tr || o.t.includes(tr))) && (!q || r.label.toLowerCase().includes(q) || o.label.toLowerCase().includes(q) || o.n.toLowerCase().includes(q) || (o.e || '').toLowerCase().includes(q)));
       if (!list.length) continue;
       html += `<div class="grp">${esc(r.label)}</div>` + list.map(o => `<button class="pick" data-o="${esc(o.id)}"><span><span class="nm">${esc(o.label)}</span>${dots(o.t)}</span><span class="c">${esc(costText(o))}</span><span class="e">${esc(o.e)}</span></button>`).join('');
     }
@@ -1521,18 +1604,19 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
     renderPool();
   }
   function renderSummary() {
-    const c = compose(), res = c.res, maxR = Freeform.maxRank(cast.level);
-    const pool = poolOf(cast.level);
+    const c = compose(), res = c.res, maxR = maxRankOf(cast.level);
+    const pool = poolOf(cast.level), fat = fatigueAt(cast.level);
     $('#sMana').textContent = res.mana; $('#mbMana').textContent = res.mana;
     const paid = res.mana || res.rank;
     const rp = $('#sRank'); rp.textContent = res.free ? `Cantrip · rank ${c.rank}` : paid ? `Rank ${c.rank}` : 'No cost'; rp.classList.toggle('zero', !paid);
     $('#mbRank').textContent = res.free ? 'cantrip' : paid ? `rank ${c.rank}` : 'no cost';
     let warn = '';
-    if (res.coreRank > maxR) warn += `<div class="warn">The words, range, and duration need rank ${res.coreRank}, above your highest rank (${maxR} at level ${cast.level}). You can't cast this yet.</div>`;
+    if (isArch() && maxR < 1 && !res.free) warn += `<div class="warn">Archetype spells start at 4th level, with the Basic Spellcasting feat. Until then you can cast only cantrips.</div>`;
+    else if (res.coreRank > maxR) warn += `<div class="warn">The words, range, and duration need rank ${res.coreRank}, above your highest rank (${maxR} at level ${cast.level}). You can't cast this yet.</div>`;
     else if (res.rank > maxR) warn += `<div class="warn">This spell stays at rank ${maxR}, your highest. The mana past ${2 * maxR} goes into dice, area, targets, and a summon's trait and features.</div>`;
     const spent = res.kind === 'prepared' && cast.fromLock ? res.lock : res.mana;
     if (spent > pool) warn += `<div class="warn">This costs more than your whole pool (${pool}).</div>`;
-    else if (spent > pool / 2) warn += `<div class="warn">This spends more than half your pool (${pool}). You become fatigued.</div>`;
+    else if (spent > fat) warn += `<div class="warn">This costs more than ${fat === pool ? 'your whole archetype mana' : fat === pool / 2 ? 'half your pool' : 'your fatigue limit'} (${Math.floor(fat)}). You become fatigued.</div>`;
     const hasFormat = cast.words.some(x => /^Curse\/curse /.test(x.o));
     const curseable = cast.words.some(x => { const o = O[x.o]; return !(o.root === 'Damage' && !['persistent', 'weakness'].includes(o.n)) && !/^Curse\/curse /.test(x.o) && x.o !== 'Curse/only when'; });
     if (hasFormat && !curseable) warn += `<div class="warn">The curse has nothing to make last. Damage is instant, so a curse needs at least one lasting word: a condition, weakness, persistent damage, doom, ill luck, a form, or another effect. As built, the curse mana is wasted.</div>`;
@@ -1563,7 +1647,9 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
     if (cast.words.some(x => x.crit) && cast.defense === 'auto') warn += `<div class="warn">Critical-only words need a saving throw or a spell attack roll. On an automatic spell they do nothing.</div>`;
     if (cast.words.some(x => x.o === 'Curse/release') && !hasFormat) warn += `<div class="warn">Release only works on a curse. Without a curse strength word, it does nothing and costs 0.</div>`;
     const tr = C.traditions(res.pc), mine = $('#tradSel').value;
-    if (mine && !tr.includes(mine)) warn += `<div class="warn">A ${mine} caster can't use every word in this incantation.</div>`;
+    const aw = archWords(), outside = aw ? cast.words.filter(x => !aw.includes(O[x.o].label)) : [];
+    if (outside.length) warn += `<div class="warn">${esc(listJoin(outside.map(x => O[x.o].label)))} ${outside.length > 1 ? "aren't" : "isn't"} on the ${esc(CLASSES[clsKey()][0].toLowerCase())} word list.</div>`;
+    if (mine && !aw && !tr.includes(mine)) warn += `<div class="warn">A ${mine} caster can't use every word in this incantation.</div>`;
     $('#sWarn').innerHTML = warn;
     let kv = '';
     if (res.free) kv += `<dt>Cantrip</dt><dd>potency ${res.allowance}${res.spare ? `, ${res.spare} unused` : ', all used'}</dd>`;
@@ -1624,10 +1710,11 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
       html += `<tr class="${l === cast.level ? 'hl' : ''}"><td>${l}</td><td class="n">${R}</td><td class="n">${6 * l}</td><td class="n">${8 * l}</td><td class="n">${4 * l}</td><td class="n">${2 * R}</td><td class="n">${R}</td><td class="n">${l + 2}</td><td class="n">${Math.ceil(l / 2 + 1)}</td></tr>`;
     }
     $('#poolTable').innerHTML = html + '</tbody>';
-    $('#poolMean').textContent = `You're building for a level ${cast.level} ${CLASSES[clsKey()][0].toLowerCase()}: ${poolOf(cast.level)} mana, ${refocusOf(cast.level)} per Refocus, and ${incOf(cast.level)} incantations. The highlighted row is that level.`;
+    $('#poolMean').textContent = `You're building for a level ${cast.level} ${CLASSES[clsKey()][0].toLowerCase()}: ${poolOf(cast.level)} mana, ${refocusOf(cast.level)} per Refocus, ${incOf(cast.level)} incantation${incOf(cast.level) === 1 ? '' : 's'}, and spells up to rank ${maxRankOf(cast.level)}. The highlighted row is that level.`;
   }
 
-  renderPick(); renderRef(); render();
+  $('#tradSel').disabled = !!archWords();
+  renderOpts(); renderPick(); renderRef(); render();
 
   // ---------- shared spell list (db) ----------
   let saved = [], myId = null, col = null, pendingDelete = null;
