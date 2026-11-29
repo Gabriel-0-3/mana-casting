@@ -660,6 +660,7 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
   const CRIT_OPTS = ['clumsy 1', 'dazzled', 'deafened', 'enfeebled 1', 'off-guard', 'stupefied 1', 'bleed'];
   const SENSE_TXT = { darkvision: 'darkvision', scent: 'imprecise scent 30 feet', tremorsense: 'imprecise tremorsense 60 feet', echolocation: 'precise echolocation 40 feet', 'motion sense': 'precise motion sense 30 feet', 'magic sense': 'imprecise magic sense 60 feet (you sense magic items and active spells)' };
   const clone = o => JSON.parse(JSON.stringify(o));
+  const SPEEDS = Array.from({ length: 41 }, (_, i) => i * 5);   // speeds go in 5-foot steps, 0 to 200
   // ---------- summons ----------
   const SDd = data.summons, SP = Object.fromEntries(SDd.presets.map(p => [p.name, p])), STRAITS = Object.keys(SDd.traits);
   const PKG_TEXT = {
@@ -888,7 +889,7 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
     const f = x.form, W = `data-w="${i}"`, A = new Set(f.abil);
     const abil = { ...Freeform.FORM_ABIL, ...(creature ? Freeform.CREATURE_ABIL : {}) };
     return `<div class="formbox">${top}` +
-        `<div class="sub">Movement (feet)</div><div class="row">${['land', 'climb', 'swim', 'burrow', 'fly'].map(k => `<label class="f">${k === 'land' ? 'Speed' : cap(k)} <input type="number" min="0" max="200" step="5" data-f="${k}" ${W} value="${f[k]}"></label>`).join('')}</div>` +
+        `<div class="sub">Movement (feet)</div><div class="row">${['land', 'climb', 'swim', 'burrow', 'fly'].map(k => `<label class="f">${k === 'land' ? 'Speed' : cap(k)} <select data-f="${k}" ${W}>${opt(SPEEDS.includes(f[k]) ? SPEEDS : [...SPEEDS, f[k]].sort((a, b) => a - b), f[k], v => v ? v + ' feet' : 'none')}</select></label>`).join('')}</div>` +
         `<div class="sub">Senses and body</div><div class="checks">${Object.keys(Freeform.FORM_SENSE).map(s => chk('sense', f.senses.includes(s), `${s} +${half(Freeform.FORM_SENSE[s])}`, `${W} data-t="${s}"`)).join('')}${chk('hands', f.hands, 'hands +½', W)}${chk('speech', f.speech, 'speech +½', W)}${chk('tough', f.tough, creature ? 'tough (Hit Points × 1¼) +1' : 'tough (double temporary HP) +1', W)}</div>` +
         `<div class="sub">Abilities</div><div class="checks">${Object.keys(abil).map(s => chk('abil', A.has(s), `${s} +${half(abil[s])}`, `${W} data-t="${s}"`)).join('')}</div>` +
         (A.has('breath') ? `<div class="row" style="margin-top:8px"><label class="f">Breath damage <select data-f="breathType" ${W}>${opt([...ENERGY, ...PHYS], f.breathType || 'fire')}</select></label><label class="f">Breath save <select data-f="breathSave" ${W}>${opt(['reflex', 'fortitude', 'will'], f.breathSave || 'reflex')}</select></label></div>` : '') +
@@ -1399,7 +1400,7 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
   $('#shape').onchange = e => { cast.shape = e.target.value; changed(); };
   $('#intervalSel').onchange = e => { cast.interval = e.target.value; changed(); };
   $('#sacRank').onchange = e => { cast.sacRank = +e.target.value; changed(); };
-  $('#size').oninput = e => { cast.size = Math.max(5, Math.round((+e.target.value || 5) / 5) * 5); changed(); };
+  $('#size').onchange = e => { cast.size = Math.max(5, Math.min(500, Math.round((+e.target.value || 5) / 5) * 5)); changed(); };   // areas go in 5-foot steps
   $('#targets').oninput = e => { cast.targets = Math.max(1, Math.round(+e.target.value || 1)); changed(); };
   $('#range').onchange = e => { cast.range = e.target.value; changed(); };
   $('#duration').onchange = e => { cast.duration = e.target.value; changed(); };
