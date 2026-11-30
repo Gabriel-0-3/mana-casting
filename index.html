@@ -166,6 +166,24 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
 .btn:disabled { opacity: .5; cursor: default; }
 .btn.danger { color: var(--accent); }
 .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.tgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.tgrid > div > .card + .card { margin-top: 20px; }
+@media (max-width: 900px) { .tgrid { grid-template-columns: minmax(0, 1fr); } }
+.tkbig { display: flex; align-items: baseline; gap: 10px; }
+.tkbig .mono { font-size: 56px; line-height: 1; font-weight: 500; }
+.tkof { color: var(--muted); font: 500 20px "IBM Plex Mono", monospace; }
+.tkbar { height: 10px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; margin: 12px 0 4px; }
+.tkbar div { height: 100%; background: var(--accent); width: 0; transition: width .2s; }
+.tkrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 12px; }
+.tkpool, .tkbd { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.tkpool:first-child, .tkbd:first-child { border-top: 0; }
+.tkpool .nm, .tkbd .nm { font-weight: 600; overflow-wrap: anywhere; }
+.tkpool .nm small, .tkbd .nm small { display: block; font-weight: 400; color: var(--muted); font-size: 12.5px; }
+.tkpool .ctl, .tkbd .ctl { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.tkpool .ctl .btn, .tkbd .ctl .btn { padding: 5px 10px; }
+.tklog { margin: 0; padding-left: 20px; font-size: 14px; max-height: 260px; overflow: auto; }
+.tklog li { padding: 2px 0; } .tklog li small { color: var(--muted); }
+.tkfat { color: var(--warn); font-weight: 600; }
 .block { margin-top: 16px; border-top: 2px solid var(--ink); padding-top: 10px; font-size: 14.5px; }
 .block .bt { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .block .bt h3 { font-family: Spectral, serif; font-size: 20px; text-transform: uppercase; letter-spacing: .02em; margin: 0; }
@@ -227,6 +245,7 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
     </div>
     <div class="tabs" role="tablist">
       <button role="tab" data-tab="build" aria-selected="true">Build a spell</button>
+      <button role="tab" data-tab="track" aria-selected="false">Tracker</button>
       <button role="tab" data-tab="words" aria-selected="false">Words</button>
       <button role="tab" data-tab="pool" aria-selected="false">Mana pool</button>
     </div>
@@ -352,6 +371,69 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
         <table class="bd" id="sBd"></table>
         <div id="sCmp"></div>
       </aside>
+    </div>
+  </section>
+
+  <section class="panel" id="p-track">
+    <div class="tgrid">
+      <div class="card">
+        <h2>Mana</h2>
+        <p class="hint" id="tkWho" style="margin:-6px 0 10px"></p>
+        <div class="tkbig"><span class="mono" id="tkCur">0</span><span class="tkof">/ <span id="tkMax">0</span></span></div>
+        <div class="tkbar"><div id="tkFill"></div></div>
+        <p class="hint" id="tkFat"></p>
+        <div class="btns">
+          <button class="btn primary" id="tkCast">Cast this spell</button>
+          <button class="btn" id="tkBind" hidden>Bind this spell</button>
+        </div>
+        <div class="row tkrow">
+          <label class="f">Pay from <select id="tkFrom"></select></label>
+          <label class="f">Place <select id="tkPlace"><option value="">ordinary ground</option><option value="well">mana wellspring</option><option value="dead">dead ground</option></select></label>
+        </div>
+        <div class="row tkrow">
+          <label class="f">Amount <input type="number" id="tkAmt" min="1" max="999" value="1" inputmode="numeric"></label>
+          <div class="btns" style="margin-top:auto"><button class="btn" id="tkSpend">Spend</button><button class="btn" id="tkGain">Regain</button></div>
+        </div>
+        <div class="btns">
+          <button class="btn" id="tkRefocus">Refocus</button>
+          <button class="btn" id="tkPrep">Daily preparations</button>
+          <button class="btn" id="tkUndo" disabled>Undo</button>
+        </div>
+        <p class="hint" id="tkMsg" role="status"></p>
+      </div>
+      <div>
+        <div class="card" id="tkBoundCard" hidden>
+          <h2>Bound castings</h2>
+          <div id="tkBound"></div>
+          <p class="hint">Bound at your daily preparations, with 1 extra mana per 4 bound. Casting one costs no mana. Unused bound castings end at your next daily preparations.</p>
+        </div>
+        <div class="card">
+          <h2>Other pools</h2>
+          <div id="tkPools"></div>
+          <div class="row tkrow">
+            <label class="f">Name <input type="text" id="tkPoolName" maxlength="40" placeholder="e.g. Font mana"></label>
+            <label class="f">Maximum <input type="number" id="tkPoolMax" min="1" max="999" value="8" inputmode="numeric"></label>
+          </div>
+          <div class="row tkrow">
+            <label class="f">At daily preparations <select id="tkPoolReset"><option value="max">refills</option><option value="zero">empties</option><option value="keep">stays</option></select></label>
+            <div class="btns" style="margin-top:auto"><button class="btn" id="tkPoolAdd">Add pool</button></div>
+          </div>
+          <div class="btns" id="tkQuick"></div>
+          <p class="hint">Bonus mana pays only for the spells it names. Stolen mana fades after 10 minutes.</p>
+        </div>
+        <div class="card">
+          <h2>Focus Points</h2>
+          <div class="row tkrow" style="align-items:center">
+            <div class="step"><button id="tkFpDown" aria-label="Spend a Focus Point">−</button><output id="tkFp">0</output><button id="tkFpUp" aria-label="Regain a Focus Point">+</button></div>
+            <label class="f">Maximum <select id="tkFpMax"><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
+          </div>
+          <p class="hint">Refocusing restores 1 Focus Point as well as mana.</p>
+        </div>
+        <div class="card">
+          <h2>Log</h2>
+          <ol class="tklog" id="tkLog"></ol>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1700,6 +1782,7 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
     } else { $('#sCmp').innerHTML = ''; $('#presetNote').textContent = 'Loading a spell fills in its mana version. You can change anything afterward.'; }
     $('#saveBtn').textContent = savedId ? 'Save changes' : 'Save to my spells';
     $('#saveNewBtn').hidden = !savedId;
+    renderTrack();
   }
 
   // ---------- Words tab ----------
@@ -1747,8 +1830,188 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
     $('#poolMean').textContent = `You're building for a level ${cast.level} ${CLASSES[clsKey()][0].toLowerCase()}: ${poolOf(cast.level)} mana, ${refocusOf(cast.level)} per Refocus, ${incOf(cast.level)} incantation${incOf(cast.level) === 1 ? '' : 's'}, and spells up to rank ${maxRankOf(cast.level)}${itemMana(cast.level).map(([k, v]) => `, plus up to ${v} ${k}`).join('')}. The highlighted row is that level.`;
   }
 
+  // ---------- tracker ----------
+  // One character's mana through the day. Kept in this browser; in Claude it's also kept in your private storage on this page.
+  let T = null;
+  const T_KEY = 'ff-tracker';
+  const tNew = () => ({ cur: null, fp: 0, fpMax: 1, fat: false, place: '', from: 'main', pools: [], debt: 0, bound: [], log: [], t: 0 });
+  try { T = Object.assign(tNew(), JSON.parse(store.get(T_KEY) || 'null') || {}); } catch (e) { T = tNew(); }
+  const undoStack = [];
+  let tSync = null, tTimer = null, tWriting = false;
+  function tSave() {
+    T.t = Date.now();
+    store.set(T_KEY, JSON.stringify(T));
+    if (tSync) { clearTimeout(tTimer); tTimer = setTimeout(tPush, 800); }
+  }
+  async function tPush() {
+    if (!tSync || tWriting) return;
+    tWriting = true;
+    try { await tSync.set({ state: JSON.stringify(T), t: T.t }); } catch (e) {}
+    tWriting = false;
+  }
+  const tMax = () => poolOf(cast.level);
+  const tLevelLabel = () => `level ${cast.level} ${CLASSES[clsKey()][0].toLowerCase()}`;
+  function tLog(text) { T.log.unshift({ text, at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }); T.log = T.log.slice(0, 40); }
+  function tAct(fn) {
+    const before = JSON.stringify(T);
+    const msg = fn();
+    if (JSON.stringify(T) !== before) { undoStack.push(before); if (undoStack.length > 30) undoStack.shift(); tSave(); }
+    renderTrack(msg || '');
+  }
+  function tPoolById(id) { return T.pools.find(p => p.id === id); }
+  function tSpend(from, n, what) {
+    if (from === 'main') {
+      if (T.cur < n) return `You have ${T.cur} mana, and ${what} needs ${n}.`;
+      T.cur -= n; return null;
+    }
+    if (from === 'debt') {
+      const lim = tDebtLimit();
+      if (T.debt + n > lim) return `The Ledger Coat lends up to ${lim} Debt, and you owe ${T.debt}.`;
+      T.debt += n; return null;
+    }
+    const p = tPoolById(from); if (!p) return 'That pool no longer exists.';
+    if (p.cur < n) return `${p.name} has ${p.cur} mana, and ${what} needs ${n}.`;
+    p.cur -= n; return null;
+  }
+  const tDebtLimit = () => { const L = cast.level; return (L >= 17 ? 2 * L : L) + (OPTS.credit ? 2 : 0); };
+  const tFromLabel = from => from === 'main' ? 'your pool' : from === 'debt' ? 'the Ledger Coat' : (tPoolById(from) || {}).name || 'a pool';
+  function renderTrack(msg) {
+    if (!$('#p-track')) return;
+    const max = tMax();
+    if (T.cur === null) { T.cur = max; store.set(T_KEY, JSON.stringify(T)); }
+    const c = compose(), cost = c.res.mana + (T.place === 'dead' && c.res.mana > 0 ? 2 : 0);
+    const fat = fatigueAt(cast.level);
+    $('#tkWho').textContent = `${cap(tLevelLabel())}, from the Build tab: ${max} mana, ${refocusOf(cast.level)} per Refocus, fatigued by a spell above ${fmt(fat)} mana.`;
+    $('#tkCur').textContent = T.cur; $('#tkMax').textContent = max;
+    $('#tkFill').style.width = Math.max(0, Math.min(100, max ? 100 * T.cur / max : 0)) + '%';
+    $('#tkFat').innerHTML = T.fat ? '<span class="tkfat">Fatigued.</span> A long rest or your next daily preparations end it. <button class="btn" id="tkUnfat" style="padding:3px 9px;margin-left:6px">Clear</button>' : '';
+    const name = cast.words.length ? (cast.name || 'this spell') : '';
+    $('#tkCast').textContent = name ? `Cast ${name} (${cost} mana)` : 'Cast this spell';
+    $('#tkCast').disabled = !name;
+    const prepared = kindOf() === 'prepared' && !isArch();
+    $('#tkBind').hidden = !prepared; $('#tkBoundCard').hidden = !prepared && !T.bound.length;
+    $('#tkBind').textContent = name ? `Bind ${name} (${c.res.lock} mana)` : 'Bind this spell';
+    $('#tkBind').disabled = !name || !c.res.mana;
+    const froms = [['main', 'Your pool']].concat(T.pools.map(p => [p.id, p.name])).concat(OPTS.ledger ? [['debt', 'Ledger Coat (adds Debt)']] : []);
+    if (!froms.some(f => f[0] === T.from)) T.from = 'main';
+    $('#tkFrom').innerHTML = froms.map(([v, l]) => `<option value="${esc(v)}" ${v === T.from ? 'selected' : ''}>${esc(l)}</option>`).join('');
+    $('#tkPlace').value = T.place || '';
+    $('#tkRefocus').textContent = `Refocus (+${T.place === 'dead' ? 0 : refocusOf(cast.level) * (T.place === 'well' ? 2 : 1)})`;
+    $('#tkUndo').disabled = !undoStack.length;
+    $('#tkMsg').textContent = msg || '';
+    // bound castings
+    $('#tkBound').innerHTML = T.bound.length ? T.bound.map((b, i) => `<div class="tkbd"><span class="nm">${esc(b.name)}<small>${esc(b.mana)} mana, bound for ${esc(b.paid)}</small></span><span class="ctl"><button class="btn" data-bcast="${i}">Cast</button><button class="btn danger" data-bdrop="${i}">Drop</button></span></div>`).join('')
+      : '<div class="empty">No bound castings. Build a spell and press Bind at your daily preparations.</div>';
+    // other pools
+    const rows = T.pools.map(p => `<div class="tkpool"><span class="nm">${esc(p.name)}<small>${esc(p.cur)} of ${esc(p.max)} · ${p.reset === 'max' ? 'refills' : p.reset === 'zero' ? 'empties' : 'stays'} at daily preparations</small></span>`
+      + `<span class="ctl"><button class="btn" data-pdown="${esc(p.id)}" aria-label="Spend 1 from ${esc(p.name)}">−1</button><button class="btn" data-pup="${esc(p.id)}" aria-label="Add 1 to ${esc(p.name)}">+1</button><button class="btn danger" data-pdel="${esc(p.id)}">Remove</button></span></div>`);
+    if (OPTS.ledger) rows.push(`<div class="tkpool"><span class="nm">Ledger Coat Debt<small>${T.debt} owed of ${tDebtLimit()} · collected at daily preparations</small></span><span class="ctl"><button class="btn" data-debt="-1">Repay 1</button><button class="btn" data-debt="1">+1</button></span></div>`);
+    $('#tkPools').innerHTML = rows.join('') || '<div class="empty">No other pools. Add font mana, archetype mana, stolen mana, or an item\'s mana here.</div>';
+    const quick = [];
+    const has = n => T.pools.some(p => p.name === n);
+    if (clsKey() === 'thief' && !has('Stolen mana')) quick.push(['Stolen mana', cast.level, 'zero']);
+    if (OPTS.aegis && !has('Hollow Aegis drunk mana')) quick.push(['Hollow Aegis drunk mana', cast.level >= 9 ? 2 * cast.level : cast.level, 'zero']);
+    if (clsKey() === 'cleric' && !has('Font mana')) quick.push(['Font mana', (cast.level >= 15 ? 12 : cast.level >= 5 ? 10 : 8) * Math.max(1, maxRankOf(cast.level)), 'max']);
+    $('#tkQuick').innerHTML = quick.map(([n, m, r]) => `<button class="btn" data-quick="${esc(n)}" data-qmax="${m}" data-qreset="${r}">Add ${esc(n)} (${m})</button>`).join('');
+    // focus
+    $('#tkFp').textContent = T.fp; $('#tkFpMax').value = String(T.fpMax);
+    $('#tkLog').innerHTML = T.log.length ? T.log.map(l => `<li>${esc(l.text)} <small>${esc(l.at)}</small></li>`).join('') : '<li><small>Nothing yet today.</small></li>';
+  }
+  $('#tkCast').onclick = () => tAct(() => {
+    const c = compose(), base = c.res.mana, cost = base + (T.place === 'dead' && base > 0 ? 2 : 0), nm = cast.name || 'Unnamed spell';
+    const err = tSpend(T.from, cost, nm); if (err) return err;
+    let note = '';
+    if (cost > fatigueAt(cast.level)) { T.fat = true; note = ' You are fatigued.'; }
+    tLog(`Cast ${nm}: ${cost} mana from ${tFromLabel(T.from)}${T.place === 'dead' && base ? ' (dead ground, +2)' : ''}.`);
+    return `Cast ${nm} for ${cost} mana.${note}`;
+  });
+  $('#tkBind').onclick = () => tAct(() => {
+    const c = compose(), nm = cast.name || 'Unnamed spell';
+    const err = tSpend('main', c.res.lock, nm); if (err) return err;
+    T.bound.push({ name: nm, mana: c.res.mana, paid: c.res.lock });
+    tLog(`Bound ${nm}: ${c.res.lock} mana for a ${c.res.mana}-mana casting.`);
+    return `Bound ${nm}.`;
+  });
+  $('#tkBound').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const i = +(b.dataset.bcast ?? b.dataset.bdrop);
+    tAct(() => {
+      const x = T.bound[i]; if (!x) return '';
+      T.bound.splice(i, 1);
+      if (b.dataset.bcast !== undefined) {
+        let note = ''; if (x.mana > fatigueAt(cast.level)) { T.fat = true; note = ' You are fatigued.'; }
+        tLog(`Cast bound ${x.name} (${x.mana} mana, already paid).`); return `Cast ${x.name}.${note}`;
+      }
+      tLog(`Dropped bound ${x.name}.`); return '';
+    });
+  });
+  const tAmt = () => Math.max(1, Math.min(999, parseInt($('#tkAmt').value, 10) || 1));
+  $('#tkSpend').onclick = () => tAct(() => { const n = tAmt(); const err = tSpend(T.from, n, 'that'); if (err) return err; tLog(`Spent ${n} mana from ${tFromLabel(T.from)}.`); return ''; });
+  $('#tkGain').onclick = () => tAct(() => {
+    const n = tAmt();
+    if (T.place === 'dead') return 'Nothing regains mana on dead ground.';
+    if (T.from === 'main') { T.cur = Math.min(tMax(), T.cur + n); }
+    else if (T.from === 'debt') { T.debt = Math.max(0, T.debt - n); tLog(`Repaid ${n} Debt.`); return ''; }
+    else { const p = tPoolById(T.from); if (p) p.cur = Math.min(p.max, p.cur + n); }
+    tLog(`Regained ${n} mana in ${tFromLabel(T.from)}.`); return '';
+  });
+  $('#tkRefocus').onclick = () => tAct(() => {
+    if (T.place === 'dead') { T.fp = Math.min(T.fpMax, T.fp + 1); tLog('Refocused on dead ground: no mana.'); return 'Nothing regains mana on dead ground.'; }
+    const n = refocusOf(cast.level) * (T.place === 'well' ? 2 : 1), before = T.cur;
+    T.cur = Math.min(tMax(), T.cur + n); T.fp = Math.min(T.fpMax, T.fp + 1);
+    tLog(`Refocused${T.place === 'well' ? ' in a wellspring' : ''}: +${T.cur - before} mana.`);
+    return T.cur - before < n ? `Your pool is full; ${n - (T.cur - before)} mana went unused.` : '';
+  });
+  $('#tkPrep').onclick = () => tAct(() => {
+    const max = tMax(), interest = OPTS.ledger ? 2 * T.debt : 0;
+    T.cur = Math.max(0, max - interest); T.fat = false; T.fp = T.fpMax; T.bound = [];
+    T.pools.forEach(p => { if (p.reset === 'max') p.cur = p.max; else if (p.reset === 'zero') p.cur = 0; });
+    const owed = T.debt; T.debt = 0; T.log = [];
+    tLog(`Daily preparations: ${T.cur} mana${interest ? `, after the Ledger Coat collected ${interest} for ${owed} Debt` : ''}.`);
+    return '';
+  });
+  $('#tkUndo').onclick = () => { const s = undoStack.pop(); if (!s) return; try { T = Object.assign(tNew(), JSON.parse(s)); } catch (e) {} tSave(); renderTrack('Undone.'); };
+  $('#tkFrom').onchange = e => { T.from = e.target.value; tSave(); renderTrack(); };
+  $('#tkPlace').onchange = e => { T.place = e.target.value; tSave(); renderTrack(); };
+  $('#tkFpUp').onclick = () => tAct(() => { T.fp = Math.min(T.fpMax, T.fp + 1); return ''; });
+  $('#tkFpDown').onclick = () => tAct(() => { if (!T.fp) return 'No Focus Points left.'; T.fp -= 1; tLog('Spent a Focus Point.'); return ''; });
+  $('#tkFpMax').onchange = e => { T.fpMax = +e.target.value; T.fp = Math.min(T.fp, T.fpMax); tSave(); renderTrack(); };
+  $('#p-track').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'tkUnfat') { tAct(() => { T.fat = false; return ''; }); return; }
+    if (b.dataset.quick) { tAct(() => { T.pools.push({ id: 'p' + Date.now(), name: b.dataset.quick, max: +b.dataset.qmax, cur: b.dataset.qreset === 'max' ? +b.dataset.qmax : 0, reset: b.dataset.qreset }); return ''; }); return; }
+    if (b.dataset.debt) { tAct(() => { T.debt = Math.max(0, Math.min(tDebtLimit(), T.debt + +b.dataset.debt)); return ''; }); return; }
+    const id = b.dataset.pdown || b.dataset.pup || b.dataset.pdel; if (!id) return;
+    tAct(() => {
+      const p = tPoolById(id); if (!p) return '';
+      if (b.dataset.pdel) { T.pools = T.pools.filter(x => x !== p); return ''; }
+      p.cur = Math.max(0, Math.min(p.max, p.cur + (b.dataset.pup ? 1 : -1))); return '';
+    });
+  });
+  $('#tkPoolAdd').onclick = () => tAct(() => {
+    const name = $('#tkPoolName').value.trim(), max = Math.max(1, Math.min(999, parseInt($('#tkPoolMax').value, 10) || 1));
+    if (!name) return 'Give the pool a name.';
+    const reset = $('#tkPoolReset').value;
+    T.pools.push({ id: 'p' + Date.now(), name, max, cur: reset === 'zero' ? 0 : max, reset });
+    $('#tkPoolName').value = ''; return '';
+  });
+  async function tAttach(db) {
+    if (!myId) return;
+    try {
+      const ref = db.collection('data/users/' + myId).doc('tracker');
+      const snap = await ref.get();
+      if (snap.exists) {
+        const d = snap.data() || {};
+        if ((+d.t || 0) > (T.t || 0)) { try { T = Object.assign(tNew(), JSON.parse(d.state)); store.set(T_KEY, JSON.stringify(T)); renderTrack(); } catch (e) {} }
+      }
+      tSync = ref;
+      if (!snap.exists || (T.t || 0) > (+((snap.data() || {}).t) || 0)) tPush();
+    } catch (e) {}
+  }
+
   $('#tradSel').disabled = !!archWords();
   renderOpts(); renderPick(); renderRef(); render();
+
 
   // ---------- shared spell list (db) ----------
   let saved = [], myId = null, col = null, pendingDelete = null;
