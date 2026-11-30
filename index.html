@@ -1131,7 +1131,7 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
   const staffCap = l => (l >= 17 ? 6 : l >= 13 ? 5 : l >= 5 ? 4 : 3);
   // mana a progressive item can pay on top of your pool: the Hollow Aegis's drunk mana and the Ledger Coat's Debt
   const itemMana = l => { const out = [];
-    if (OPTS.aegis) out.push(['Hollow Aegis drunk mana', l >= 9 ? 2 * l : l]);
+    if (OPTS.aegis) out.push(['mana from the Hollow Aegis (Feed, 2 drunk mana each)', Math.floor((l >= 9 ? 2 * l : l) / 2)]);
     if (OPTS.ledger) out.push(['Ledger Coat Debt', (l >= 17 ? 2 * l : l) + (OPTS.credit ? 2 : 0)]);
     return out; };
   const maxRankOf = level => (isArch() ? archRank(level) : Freeform.maxRank(level));
