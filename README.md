@@ -4,11 +4,7 @@ A calculator for Mana Casting, and two supplements for the Pathfinder Second Edi
 
 **Calculator:** https://gabriel-0-3.github.io/mana-casting/
 
-**Weapon Builder:** https://gabriel-0-3.github.io/mana-casting/weapons.html (builds a weapon with the rules in *Mana and Steel*)
-
-**Armor Builder:** https://gabriel-0-3.github.io/mana-casting/armor.html (builds armor with the rules in *Mana and Steel*)
-
-**Shield Builder:** https://gabriel-0-3.github.io/mana-casting/shields.html (builds shields with the rules in *Mana and Steel*)
+**Equipment Builder:** https://gabriel-0-3.github.io/mana-casting/equipment.html (builds weapons, armor, and shields with the rules in *Mana and Steel*, saves them, and imbues them with a mana spell from the calculator)
 
 **Books (PDF):**
 - *Mana and Steel* 1.5: spellcasting with a mana pool and words, imbued items, weapon, armor, and shield builders, and martial options. https://gabriel-0-3.github.io/mana-casting/Mana_and_Steel.pdf
