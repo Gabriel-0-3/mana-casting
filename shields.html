@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shield Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;0,700;1,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f4efe6; --surface: #fbf8f2; --surface-2: #efe8dc; --ink: #241d16; --muted: #6d6152; --line: #ddd2c1;
+  --accent: #8b2e24; --accent-ink: #fff; --accent-soft: #f2dcd5; --warn: #9a5b00; --warn-soft: #f7e7c7; --ok: #2f6b3c;
+  --shadow: 0 1px 2px rgba(36,29,22,.06), 0 4px 14px rgba(36,29,22,.06);
+  --gutter: max(16px, env(safe-area-inset-left));
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15120e; --surface: #1d1914; --surface-2: #26211a; --ink: #ece3d4; --muted: #a39682; --line: #3a3228;
+    --accent: #e07d66; --accent-ink: #1a0f0b; --accent-soft: #3d221b; --warn: #e3a64a; --warn-soft: #3a2c14; --ok: #7fbf87;
+    --shadow: none; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "IBM Plex Sans", system-ui, sans-serif; }
+h1, h2, h3 { font-family: Spectral, Georgia, serif; font-weight: 700; margin: 0; letter-spacing: -.01em; }
+a { color: var(--accent); }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px var(--gutter) 96px; }
+header.top { margin-bottom: 20px; }
+header.top h1 { font-size: clamp(26px, 4vw, 36px); }
+header.top p { margin: 4px 0 0; color: var(--muted); max-width: 70ch; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
+@media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.side { position: sticky; top: 16px; }
+@media (max-width: 860px) { .side { position: static; } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; box-shadow: var(--shadow); }
+.card + .card { margin-top: 16px; }
+.card h2 { font-size: 19px; margin-bottom: 12px; }
+.hint { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 14px; }
+.row + .row { margin-top: 12px; }
+label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+select, input[type="text"], input[type="search"] { font: 15px "IBM Plex Sans", sans-serif; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%; min-width: 0; }
+select:disabled { opacity: .5; }
+select:focus, input:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 500 14px "IBM Plex Sans", sans-serif; padding: 7px 12px; border-radius: 8px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.seg button:disabled { opacity: .4; cursor: not-allowed; }
+.lbl { font-size: 12.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 14px 0 6px; }
+.traits { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.traits label { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; background: var(--bg); cursor: pointer; font-size: 14px; }
+.traits label.dis { opacity: .4; cursor: not-allowed; }
+.traits label .c { margin-left: auto; font: 500 12px "IBM Plex Mono", monospace; color: var(--muted); }
+.traits input { accent-color: var(--accent); }
+.big { display: flex; align-items: baseline; gap: 10px; }
+.big .die { font: 700 54px/1 Spectral, serif; }
+.big .pts { color: var(--muted); }
+.block { border-top: 2px solid var(--ink); margin-top: 14px; padding-top: 8px; }
+.block .name { display: flex; justify-content: space-between; align-items: baseline; font: 700 18px Spectral, serif; text-transform: uppercase; letter-spacing: .03em; }
+.block .name small { font: 600 12px "IBM Plex Sans", sans-serif; letter-spacing: .06em; }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.tags span { background: var(--accent); color: var(--accent-ink); font: 600 11px "IBM Plex Sans", sans-serif; text-transform: uppercase; letter-spacing: .05em; padding: 2px 6px; border-radius: 3px; }
+.tags span.r { background: #b3741a; color: #fff; }
+.block p { margin: 3px 0; }
+.lines { margin-top: 12px; border-top: 1px solid var(--line); font-size: 14px; }
+.lines div { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px dashed var(--line); }
+.lines div span:last-child { font-family: "IBM Plex Mono", monospace; }
+.lines div.tot { border-bottom: 0; border-top: 2px solid var(--ink); font-weight: 600; }
+.msg { margin-top: 10px; padding: 8px 10px; border-radius: 8px; font-size: 14px; }
+.msg.warn { background: var(--warn-soft); color: var(--warn); }
+.msg.ok { background: var(--surface-2); color: var(--ok); }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.btns button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 500 14px "IBM Plex Sans", sans-serif; padding: 7px 12px; border-radius: 8px; cursor: pointer; }
+.btns button.p { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.sugg { position: relative; }
+.sugg ul { position: absolute; z-index: 5; left: 0; right: 0; top: 100%; margin: 2px 0 0; padding: 4px; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; max-height: 260px; overflow: auto; box-shadow: var(--shadow); }
+.sugg li button { width: 100%; text-align: left; border: 0; background: transparent; color: var(--ink); font: 14px "IBM Plex Sans", sans-serif; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+.sugg li button:hover, .sugg li button:focus { background: var(--surface-2); }
+.sugg li small { color: var(--muted); margin-left: 6px; }
+table.ref { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.ref th, table.ref td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.ref th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Shield Builder</h1>
+    <p>Build a shield with the rules from <i>Mana and Steel</i> 1.3, chapter 6. Every shield starts at +1 AC, Hardness 3, and 1 Bulk with 5 points. Take drawbacks, then spend points on the AC bonus, Hardness, Hit Points, and traits.</p>
+    <p><a href="./">Mana Casting Calculator</a> · <a href="weapons.html">Weapon Builder</a> · <a href="armor.html">Armor Builder</a> · Books (PDF): <a href="Mana_and_Steel.pdf"><i>Mana and Steel</i></a> · <a href="Beyond_Mortal.pdf"><i>Beyond Mortal</i></a></p>
+  </header>
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Start from an official shield</h2>
+        <div class="sugg">
+          <input type="search" id="offIn" placeholder="Type a shield name, e.g. tower shield" autocomplete="off" aria-label="Official shield">
+          <ul id="offList" hidden></ul>
+        </div>
+        <p class="hint">Loads its build from <i>Player Core</i> or <i>Treasure Vault</i>. An official shield keeps its own statistics; this shows what the builder gives for the same parts.</p>
+        <div class="btns"><button id="newBtn">New shield</button></div>
+      </div>
+
+      <div class="card">
+        <h2>Drawbacks</h2>
+        <label class="f">Name<input type="text" id="name" placeholder="Unnamed shield"></label>
+        <div class="lbl">Extra Bulk (each +1 gives 1 point)</div>
+        <div class="seg" id="bulkp"></div>
+        <div class="lbl">Speed penalty (each –5 feet gives 1 point)</div>
+        <div class="seg" id="spd"></div>
+        <p class="hint">Hefty gives no points: a strong character never notices it. A +3 AC bonus adds hefty 2 and needs at least +2 Bulk.</p>
+      </div>
+
+      <div class="card">
+        <h2>AC bonus and durability</h2>
+        <div class="lbl">AC bonus (+2 costs 1 point, +3 costs 3)</div>
+        <div class="seg" id="ac"></div>
+        <div class="lbl">Hardness (each +1 costs 2 points and adds 4 Hit Points)</div>
+        <div class="seg" id="hard"></div>
+        <div class="lbl">Extra Hit Points (each +4 costs 1 point)</div>
+        <div class="seg" id="hpx"></div>
+      </div>
+
+      <div class="card">
+        <h2>Traits</h2>
+        <div class="traits" id="traits"></div>
+        <label class="f" style="margin-top:10px">Deflecting against<select id="defl">
+          <option>bludgeoning</option><option>piercing</option><option>slashing</option><option>physical ranged</option>
+        </select></label>
+        <p class="hint">Buckler and foldaway need a +1 AC bonus and halve the Hit Points. Take Cover raises the AC bonus to +4 while you Take Cover with the shield raised, and costs 2 points for each +1 it adds. Build an integrated weapon with the <a href="weapons.html">weapon builder</a> as a one-handed martial weapon of the shield group.</p>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <div class="big"><span class="die" id="oAC">+1</span><span class="pts" id="oPts"></span></div>
+        <div id="oMsgs"></div>
+        <div class="block">
+          <div class="name"><span id="oName">Unnamed shield</span><small id="oKind"></small></div>
+          <div class="tags" id="oTags"></div>
+          <p id="oL1"></p>
+          <p id="oL2"></p>
+        </div>
+        <div class="lines" id="oLines"></div>
+        <div class="btns">
+          <button class="p" id="copyBtn">Copy as text</button>
+          <button id="linkBtn">Copy link</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2>Rules in short</h2>
+    <table class="ref">
+      <tr><th>Cost</th><th>Buys</th></tr>
+      <tr><td>1</td><td>+2 AC bonus; 4 extra Hit Points; buckler, deflecting, foldaway, inscribed, shield throw (20 feet)</td></tr>
+      <tr><td>2</td><td>+1 Hardness (with 4 Hit Points); harnessed, integrated weapon, launching, shield throw (30 feet); Take Cover, per +1 it adds</td></tr>
+      <tr><td>3</td><td>+3 AC bonus (with hefty 2 and at least +2 Bulk)</td></tr>
+    </table>
+    <p class="hint">Price: 1 gp, +1 gp at Hardness 4 or 5, +1 gp per point spent on traits other than Take Cover, +8 gp for Take Cover. A +3 AC bonus or Hardness 6 makes the shield level 1 at 20 gp. Full rules and examples: <i>Mana and Steel</i>, Shields.</p>
+  </div>
+</div>
+
+<script id="sdata" type="application/json">{"shields":[{"name":"Buckler","book":"Player Core","ac":1,"hard":3,"hp":6,"bulk":"L","speed":0,"price":1,"level":0,"build":{"ac":1,"hard":3,"hpx":0,"tr":["buckler"],"defl":"bludgeoning","bulkp":0,"spd":0}},{"name":"Wooden Shield","book":"Player Core","ac":2,"hard":3,"hp":12,"bulk":"1","speed":0,"price":1,"level":0,"build":{"ac":2,"hard":3,"hpx":0,"tr":[],"defl":"bludgeoning","bulkp":0,"spd":0}},{"name":"Steel Shield","book":"Player Core","ac":2,"hard":5,"hp":20,"bulk":"1","speed":0,"price":2,"level":0,"build":{"ac":2,"hard":5,"hpx":0,"tr":[],"defl":"bludgeoning","bulkp":0,"spd":0}},{"name":"Tower Shield","book":"Player Core","ac":2,"hard":5,"hp":20,"bulk":"4","speed":-5,"price":10,"level":0,"build":{"ac":2,"hard":5,"hpx":0,"tr":["cover"],"defl":"bludgeoning","bulkp":3,"spd":1}},{"name":"Gauntlet Buckler","book":"Treasure Vault","ac":1,"hard":3,"hp":6,"bulk":"1","speed":0,"price":5,"level":0,"build":{"ac":1,"hard":3,"hpx":0,"tr":["foldaway"],"defl":"bludgeoning","bulkp":0,"spd":0}},{"name":"Dart Shield","book":"Treasure Vault","ac":1,"hard":3,"hp":12,"bulk":"1","speed":0,"price":8,"level":0,"build":{"ac":1,"hard":3,"hpx":0,"tr":["launching"],"defl":"bludgeoning","bulkp":0,"spd":0}},{"name":"Caster's Targe","book":"Treasure Vault","ac":1,"hard":3,"hp":12,"bulk":"1","speed":0,"price":2,"level":0,"build":{"ac":1,"hard":3,"hpx":0,"tr":["inscribed"],"defl":"bludgeoning","bulkp":0,"spd":0}},{"name":"Klar","book":"Treasure Vault","ac":1,"hard":3,"hp":10,"bulk":"1","speed":0,"price":3,"level":0,"build":{"ac":1,"hard":3,"hpx":0,"tr":["integrated"],"defl":"bludgeoning","bulkp":0,"spd":0}},{"name":"Razor Disc","book":"Treasure Vault","ac":1,"hard":4,"hp":16,"bulk":"1","speed":0,"price":5,"level":0,"build":{"ac":1,"hard":4,"hpx":0,"tr":["integrated","throw20"],"defl":"bludgeoning","bulkp":0,"spd":0}},{"name":"Heavy Rondache","book":"Treasure Vault","ac":1,"hard":5,"hp":24,"bulk":"1","speed":0,"price":4,"level":0,"build":{"ac":1,"hard":5,"hpx":1,"tr":[],"defl":"bludgeoning","bulkp":0,"spd":0}},{"name":"Hide Shield","book":"Treasure Vault","ac":2,"hard":4,"hp":20,"bulk":"1","speed":0,"price":2,"level":0,"build":{"ac":2,"hard":4,"hpx":1,"tr":["deflecting"],"defl":"bludgeoning","bulkp":0,"spd":0}},{"name":"Salvo Shield","book":"Treasure Vault","ac":2,"hard":4,"hp":20,"bulk":"1","speed":0,"price":6,"level":0,"build":{"ac":2,"hard":4,"hpx":1,"tr":["deflecting"],"defl":"physical ranged","bulkp":0,"spd":0}},{"name":"Swordstealer Shield","book":"Treasure Vault","ac":2,"hard":4,"hp":20,"bulk":"1","speed":0,"price":6,"level":0,"build":{"ac":2,"hard":4,"hpx":1,"tr":["deflecting"],"defl":"slashing","bulkp":0,"spd":0}},{"name":"Meteor Shield","book":"Treasure Vault","ac":2,"hard":4,"hp":16,"bulk":"1","speed":0,"price":4,"level":0,"build":{"ac":2,"hard":4,"hpx":0,"tr":["throw30"],"defl":"bludgeoning","bulkp":0,"spd":0}},{"name":"Harnessed Shield","book":"Treasure Vault","ac":2,"hard":5,"hp":20,"bulk":"2","speed":-5,"price":5,"level":0,"build":{"ac":2,"hard":5,"hpx":0,"tr":["harnessed"],"defl":"bludgeoning","bulkp":1,"spd":1}},{"name":"Fortress Shield","book":"Treasure Vault","ac":3,"hard":6,"hp":24,"bulk":"5","speed":-10,"price":20,"level":1,"build":{"ac":3,"hard":6,"hpx":0,"tr":["cover"],"defl":"bludgeoning","bulkp":4,"spd":2}}]}</script>
+<script>
+(() => {
+const DATA = JSON.parse(document.getElementById('sdata').textContent);
+const $ = id => document.getElementById(id);
+const BUDGET = 5;
+const TRAITS = ['buckler', 'cover', 'deflecting', 'foldaway', 'harnessed', 'inscribed', 'integrated', 'launching', 'throw20', 'throw30'];
+const TNAME = { buckler: 'buckler', cover: 'Take Cover', deflecting: 'deflecting', foldaway: 'foldaway', harnessed: 'harnessed', inscribed: 'inscribed',
+  integrated: 'integrated weapon', launching: 'launching', throw20: 'shield throw 20 ft', throw30: 'shield throw 30 ft' };
+const sgn = n => (n < 0 ? '–' : '+') + Math.abs(n);
+
+function cost(t) {
+  if (t === 'cover') return 2 * Math.max(0, 4 - S.ac);
+  if (['harnessed', 'integrated', 'launching', 'throw30'].includes(t)) return 2;
+  return 1;
+}
+function allowed(t) {
+  if (t === 'buckler') return S.ac === 1 && !S.tr.includes('foldaway') && S.bulkp === 0;
+  if (t === 'foldaway') return S.ac === 1 && !S.tr.includes('buckler');
+  if (t === 'throw20') return !S.tr.includes('throw30');
+  if (t === 'throw30') return !S.tr.includes('throw20');
+  return true;
+}
+
+let S;
+function blank() { return { name: '', ac: 1, hard: 3, hpx: 0, tr: [], defl: 'bludgeoning', bulkp: 0, spd: 0, official: null }; }
+
+function seg(el, items, cur, onpick) {
+  el.innerHTML = '';
+  for (const [val, label, disabled] of items) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', String(val === cur));
+    if (disabled) b.disabled = true;
+    b.onclick = () => { onpick(val); S.official = S.official; update(); };
+    el.appendChild(b);
+  }
+}
+for (const t of TRAITS) {
+  const l = document.createElement('label');
+  l.innerHTML = `<input type="checkbox" value="${t}"> <span>${TNAME[t]}</span><span class="c"></span>`;
+  l.querySelector('input').onchange = e => {
+    if (e.target.checked) { if (!S.tr.includes(t)) S.tr.push(t); } else S.tr = S.tr.filter(x => x !== t);
+    update();
+  };
+  $('traits').appendChild(l);
+}
+$('name').oninput = () => { S.name = $('name').value; render(); };
+$('defl').onchange = () => { S.defl = $('defl').value; render(); };
+
+function compute() {
+  const lines = [], warn = [];
+  let pts = 0;
+  const add = (l, n) => { lines.push([l, n]); pts += n; };
+  add('Budget', BUDGET);
+  if (S.bulkp) add(`+${S.bulkp} Bulk`, S.bulkp);
+  if (S.spd) add(`Speed –${5 * S.spd} feet`, S.spd);
+  if (S.ac === 2) add('AC bonus +2', -1);
+  if (S.ac === 3) add('AC bonus +3', -3);
+  if (S.hard > 3) add(`Hardness ${S.hard}`, -2 * (S.hard - 3));
+  if (S.hpx) add(`+${4 * S.hpx} Hit Points`, -S.hpx);
+  let bought = 0;
+  for (const t of S.tr) { const c = cost(t); add(TNAME[t] + (t === 'deflecting' ? ` (${S.defl})` : ''), -c); if (t !== 'cover') bought += c; }
+  const left = pts;
+  if (left < 0) warn.push(`Over budget by ${-left} point${left === -1 ? '' : 's'}. Lower the Hardness or AC bonus, drop a trait, or take a drawback.`);
+  else if (left > 0) warn.push(`${left} point${left === 1 ? ' is' : 's are'} unspent and lost. That's fine for a cheap shield.`);
+  if (S.ac === 3 && S.bulkp < 2) warn.push('A +3 AC bonus needs at least +2 Bulk.');
+  if (S.tr.includes('cover') && S.ac >= 4) warn.push('Take Cover adds nothing at +4.');
+  const small = S.tr.includes('buckler') || S.tr.includes('foldaway');
+  let hp = 4 * S.hard + 4 * S.hpx;
+  if (small) hp = Math.floor(hp / 2);
+  const bulk = S.tr.includes('buckler') ? 'L' : String(1 + S.bulkp);
+  const lvl1 = S.ac >= 3 || S.hard >= 6;
+  const price = lvl1 ? 20 : 1 + (S.hard >= 4 ? 1 : 0) + bought + (S.tr.includes('cover') ? 8 : 0);
+  return { lines, left, warn, hp, bt: Math.floor(hp / 2), bulk, speed: -5 * S.spd, price, level: lvl1 ? 1 : 0 };
+}
+
+function update() {
+  if (S.ac !== 1) S.tr = S.tr.filter(t => t !== 'buckler' && t !== 'foldaway');
+  for (let i = 0; i < 2; i++) S.tr = S.tr.filter(allowed);
+  render();
+}
+let lastText = '';
+function render() {
+  seg($('bulkp'), [0, 1, 2, 3, 4].map(n => [n, n ? '+' + n : 'None', n > 0 && S.tr.includes('buckler')]), S.bulkp, v => S.bulkp = v);
+  seg($('spd'), [0, 1, 2].map(n => [n, n ? `–${5 * n} feet` : 'None']), S.spd, v => S.spd = v);
+  seg($('ac'), [[1, '+1'], [2, '+2'], [3, '+3']], S.ac, v => S.ac = v);
+  seg($('hard'), [3, 4, 5, 6].map(n => [n, String(n)]), S.hard, v => S.hard = v);
+  seg($('hpx'), [0, 1, 2].map(n => [n, n ? '+' + 4 * n : 'None']), S.hpx, v => S.hpx = v);
+  $('name').value = S.name;
+  $('defl').value = S.defl; $('defl').disabled = !S.tr.includes('deflecting');
+  for (const l of $('traits').children) {
+    const i = l.querySelector('input'), t = i.value, ok = allowed(t) || S.tr.includes(t);
+    i.checked = S.tr.includes(t); i.disabled = !ok; l.classList.toggle('dis', !ok);
+    l.querySelector('.c').textContent = '–' + cost(t);
+  }
+  const r = compute();
+  $('oAC').textContent = sgn(S.ac);
+  $('oPts').textContent = `AC bonus · ${r.left} point${Math.abs(r.left) === 1 ? '' : 's'} left`;
+  const msgs = r.warn.map(w => `<div class="msg warn">${w}</div>`);
+  if (S.official) {
+    const o = S.official, diff = [];
+    if (o.ac !== S.ac) diff.push(`AC bonus ${sgn(o.ac)}`);
+    if (o.hard !== S.hard) diff.push(`Hardness ${o.hard}`);
+    if (o.hp !== r.hp) diff.push(`${o.hp} Hit Points`);
+    if (o.bulk !== r.bulk) diff.push(`Bulk ${o.bulk}`);
+    if (o.speed !== r.speed) diff.push(`Speed penalty ${o.speed ? '–' + -o.speed + ' feet' : 'none'}`);
+    msgs.push(!diff.length && r.left >= 0 ? `<div class="msg ok">Matches the official ${o.name} (${o.book}). Its official Price is ${o.price} gp.</div>`
+      : `<div class="msg warn">The official ${o.name} has ${diff.join(', ') || 'the same statistics'}${r.left < 0 ? ', and this build is over budget' : ''}. The official shield keeps its own statistics.</div>`);
+  }
+  $('oMsgs').innerHTML = msgs.join('');
+  const nm = S.name || 'Unnamed shield';
+  $('oName').textContent = nm;
+  $('oKind').textContent = 'Item ' + r.level;
+  const tl = [];
+  if (S.ac === 3) tl.push('hefty 2');
+  for (const t of S.tr) {
+    if (t === 'buckler' || t === 'cover') continue;
+    tl.push(t === 'deflecting' ? `deflecting ${S.defl}` : t === 'throw20' ? 'shield throw 20 ft.' : t === 'throw30' ? 'shield throw 30 ft.' : TNAME[t]);
+  }
+  tl.sort();
+  $('oTags').innerHTML = tl.map(t => `<span>${t}</span>`).join('');
+  const acTxt = sgn(S.ac) + (S.tr.includes('cover') && S.ac < 4 ? ' (+4 with Take Cover)' : '');
+  const spd = r.speed ? `–${-r.speed} feet` : '—';
+  $('oL1').innerHTML = `<b>AC Bonus</b> ${acTxt}; <b>Hardness</b> ${S.hard}; <b>HP (BT)</b> ${r.hp} (${r.bt})`;
+  $('oL2').innerHTML = `<b>Speed Penalty</b> ${spd}; <b>Bulk</b> ${r.bulk}; <b>Price</b> ${r.price} gp${S.tr.includes('buckler') ? '; raise it with that hand free or holding a light non-weapon object' : ''}`;
+  $('oLines').innerHTML = r.lines.map(([l, n]) => `<div><span>${l}</span><span>${n > 0 ? '+' : n < 0 ? '–' : ''}${Math.abs(n)}</span></div>`).join('')
+    + `<div class="tot"><span>Points left</span><span>${r.left}</span></div>`;
+  lastText = [nm + ` (item ${r.level})`, `Shield; AC Bonus ${acTxt}; Hardness ${S.hard}; HP (BT) ${r.hp} (${r.bt})`, tl.length ? `Traits ${tl.join(', ')}` : '',
+    `Speed Penalty ${spd}; Bulk ${r.bulk}; Price ${r.price} gp`,
+    'Build: ' + r.lines.map(([l, n]) => `${l} ${n > 0 ? '+' : n < 0 ? '–' : ''}${Math.abs(n)}`).join(', ') + ` = ${r.left} points left`].filter(Boolean).join('\n');
+  try { history.replaceState(null, '', '#' + encodeURIComponent(JSON.stringify({ ...S, official: S.official ? S.official.name : null }))); } catch (e) {}
+}
+
+const offIn = $('offIn'), offList = $('offList');
+function loadOfficial(o) {
+  S = { name: o.name, ...JSON.parse(JSON.stringify(o.build)), official: o };
+  offIn.value = ''; offList.hidden = true; update();
+}
+offIn.oninput = () => {
+  const q = offIn.value.trim().toLowerCase();
+  if (!q) { offList.hidden = true; return; }
+  const hits = DATA.shields.filter(a => a.name.toLowerCase().includes(q)).slice(0, 12);
+  offList.innerHTML = hits.map(a => `<li><button type="button" data-i="${DATA.shields.indexOf(a)}">${a.name}<small>${sgn(a.ac)}, Hardness ${a.hard}</small></button></li>`).join('') || '<li><small>No official shield by that name.</small></li>';
+  offList.hidden = false;
+};
+offList.onclick = e => { const b = e.target.closest('button'); if (b) loadOfficial(DATA.shields[+b.dataset.i]); };
+document.addEventListener('click', e => { if (!e.target.closest('.sugg')) offList.hidden = true; });
+$('newBtn').onclick = () => { S = blank(); update(); };
+$('copyBtn').onclick = () => navigator.clipboard && navigator.clipboard.writeText(lastText).then(() => { $('copyBtn').textContent = 'Copied'; setTimeout(() => $('copyBtn').textContent = 'Copy as text', 1500); });
+$('linkBtn').onclick = () => navigator.clipboard && navigator.clipboard.writeText(location.href).then(() => { $('linkBtn').textContent = 'Copied'; setTimeout(() => $('linkBtn').textContent = 'Copy link', 1500); });
+
+S = blank();
+try {
+  if (location.hash.length > 1) {
+    const h = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+    const off = h.official ? DATA.shields.find(a => a.name === h.official) : null;
+    S = { ...blank(), ...h, official: off || null };
+  }
+} catch (e) { S = blank(); }
+update();
+window.__sb = { get S() { return S; }, compute, loadOfficial, DATA, update };
+})();
+</script>
+</body>
+</html>

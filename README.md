@@ -8,8 +8,10 @@ A calculator for Mana Casting, and two supplements for the Pathfinder Second Edi
 
 **Armor Builder:** https://gabriel-0-3.github.io/mana-casting/armor.html (builds armor with the rules in *Mana and Steel*)
 
+**Shield Builder:** https://gabriel-0-3.github.io/mana-casting/shields.html (builds shields with the rules in *Mana and Steel*)
+
 **Books (PDF):**
-- *Mana and Steel* 1.2: spellcasting with a mana pool and words, weapon and armor builders, and martial options. https://gabriel-0-3.github.io/mana-casting/Mana_and_Steel.pdf
+- *Mana and Steel* 1.3: spellcasting with a mana pool and words, weapon, armor, and shield builders, and martial options. https://gabriel-0-3.github.io/mana-casting/Mana_and_Steel.pdf
 - *Beyond Mortal* 1.0.1: four classes and the things that change them. https://gabriel-0-3.github.io/mana-casting/Beyond_Mortal.pdf
 
 *Mana: Flowing Spellcasting* (v0.13), the older version of the mana rules, is still here: https://gabriel-0-3.github.io/mana-casting/Mana_Flowing_Spellcasting.pdf
