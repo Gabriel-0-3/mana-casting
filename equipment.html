@@ -97,6 +97,15 @@ table.ref th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em
 .btns button:disabled { opacity: .45; cursor: not-allowed; }
 #eq-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 4px 24px; }
 #eq-list .item { padding-bottom: 12px; border-bottom: 1px dashed var(--line); }
+.mbar { display: none; }
+@media (max-width: 860px) {
+  .mbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; justify-content: space-between; align-items: baseline; gap: 12px;
+    padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -2px 10px rgba(0,0,0,.08); }
+  .mbar b { font: 700 22px Spectral, serif; margin-right: 4px; }
+  .mbar span { color: var(--muted); font-size: 14px; }
+  .mbar a { white-space: nowrap; text-decoration: none; font-weight: 600; }
+  .wrap { padding-bottom: 110px; }
+}
 @media (max-width: 520px) {
   .wrap { padding-top: 18px; }
   .tabs button { flex: 1 1 auto; padding: 8px 10px; }
@@ -437,6 +446,7 @@ table.ref th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em
   </div>
 </section>
 </div>
+<div class="mbar" id="eq-bar" hidden><span id="eq-barTxt"></span><a href="#" id="eq-barGo">Details ↓</a></div>
 
 <script>
 const EQ = (() => {
@@ -620,6 +630,16 @@ const EQ = (() => {
     if (S) CUR[K] = S;
     writeHash(K);
     if (B[K]) renderImbue(K);
+    bar();
+  }
+  // ---------- bottom bar on narrow screens
+  function bar() {
+    const b = el('eq-bar'); if (!b) return;
+    if (tab === 'i' || !B[tab]) { b.hidden = true; return; }
+    const big = el(tab + (tab === 'w' ? '-oDie' : '-oAC')).textContent, pts = el(tab + '-oPts').textContent;
+    const f = finish(tab), extra = f.i && f.im && !f.im.bad ? ` · item ${f.level}` : '';
+    el('eq-barTxt').innerHTML = `<b>${esc(big)}</b> ${esc(pts)}${esc(extra)}`;
+    b.hidden = false;
   }
 
   // ---------- saved items
@@ -713,11 +733,13 @@ const EQ = (() => {
     for (const p of document.querySelectorAll('section.panel')) p.hidden = p.id !== 'tab-' + K;
     if (K === 'i') { try { history.replaceState(null, '', '#items'); } catch (e) {} renderItems(); }
     else { writeHash(K); renderImbue(K); }
+    bar();
   }
   function boot() {
     for (const b of document.querySelectorAll('.tabs button')) b.onclick = () => { show(b.dataset.tab); window.scrollTo(0, 0); };
     for (const l of document.querySelectorAll('[data-goto]')) l.onclick = e => { e.preventDefault(); show(l.dataset.goto); window.scrollTo(0, 0); };
     wireItems();
+    el('eq-barGo').onclick = e => { e.preventDefault(); if (B[tab]) el(tab + '-oPts').closest('.card').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     for (const K of KEYS) if (B[K]) wireImbue(K);
     const again = () => { for (const K of KEYS) renderImbue(K); if (tab === 'i') renderItems(); };
     window.addEventListener('focus', again);
