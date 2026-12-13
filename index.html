@@ -110,6 +110,7 @@ aside.sum { position: sticky; top: 16px; }
 .big .unit { color: var(--muted); font-size: 14px; }
 .rankpill { display: inline-block; background: var(--accent); color: var(--accent-ink); font-weight: 600; padding: 3px 10px; border-radius: 999px; font-size: 14px; }
 .rankpill.zero { background: var(--surface-2); color: var(--ink); }
+.imb { margin: 10px 0; } .imb summary { cursor: pointer; font-weight: 600; } .imb .hint { margin-top: 6px; }
 .warn { background: var(--warn-soft); color: var(--warn); border-radius: 8px; padding: 8px 10px; font-size: 13.5px; margin-top: 10px; }
 .kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; margin: 14px 0 0; font-size: 14px; }
 .kv dt { color: var(--muted); } .kv dd { margin: 0; text-align: right; }
@@ -242,7 +243,7 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
     <div>
       <h1>Mana Casting Calculator</h1>
       <p>Build an incantation, price it, and read it as a spell block. Rules from <i>Mana and Steel</i> 1.1, with the mana version of all 376 <i>Player Core</i> and <i>Player Core 2</i> spells.</p>
-      <p><a href="weapons.html">Weapon Builder</a> · <a href="armor.html">Armor Builder</a> · <a href="shields.html">Shield Builder</a> · Books (PDF): <a href="Mana_and_Steel.pdf"><i>Mana and Steel</i> 1.3</a> · <a href="Beyond_Mortal.pdf"><i>Beyond Mortal</i> 1.0.1</a></p>
+      <p><a href="weapons.html">Weapon Builder</a> · <a href="armor.html">Armor Builder</a> · <a href="shields.html">Shield Builder</a> · Books (PDF): <a href="Mana_and_Steel.pdf"><i>Mana and Steel</i> 1.4</a> · <a href="Beyond_Mortal.pdf"><i>Beyond Mortal</i> 1.0.1</a></p>
     </div>
     <div class="tabs" role="tablist">
       <button role="tab" data-tab="build" aria-selected="true">Build a spell</button>
@@ -367,6 +368,7 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
         <div class="big"><span class="mana" id="sMana">0</span><span class="unit">mana</span><span class="rankpill zero" id="sRank">Free</span></div>
         <div id="sWarn"></div>
         <dl class="kv" id="sKv"></dl>
+        <details class="imb" id="sItemBox"><summary id="sItemSum">As an imbued item</summary><table class="bd" id="sItem"></table><p class="hint">Mana and Steel, Imbued Items. Price a spell that an item casts on a hit at touch range, and an always-on spell with a 1-minute duration. An item that works every time fills a property rune slot, or else is invested.</p></details>
         <div class="btns"><button class="btn primary" id="saveBtn" disabled>Save to my spells</button><button class="btn" id="saveNewBtn" disabled hidden>Save as new</button></div>
         <div class="block" id="block"></div>
         <table class="bd" id="sBd"></table>
@@ -1780,6 +1782,22 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
     if (res.kind === 'prepared' && res.mana) kv += `<dt>To bind it</dt><dd>${res.lock} mana from your pool (+${Math.floor(res.lock / 4)} from binding)</dd>`;
     if (res.mana) kv += `<dt>Share of pool</dt><dd>${spent} of ${pool} mana</dd>`;
     $('#sKv').innerHTML = kv;
+    {
+      const r = res.free ? 0 : (res.rank || 0), box = $('#sItemBox');
+      box.hidden = !r;
+      if (r) {
+        const SC = [0, 4, 12, 30, 70, 150, 300, 600, 1300, 3000, 8000], WD = [0, 60, 160, 360, 700, 1400, 3000, 6500, 15000, 40000];
+        const TR = { 2: 7, 4: 20, 6: 50, 8: 100, 10: 180, 12: 400, 14: 800, 16: 1600, 18: 4800, 20: 14000 };
+        const PM = [0, 20, 35, 60, 100, 160, 250, 360, 500, 700, 900, 1300, 2000, 3000, 4500, 6500, 10000, 15000, 24000, 40000, 70000];
+        const DCL = [0, 15, 16, 18, 19, 20, 22, 23, 24, 26, 27, 28, 30, 31, 32, 34, 35, 36, 38, 39, 40];
+        const gp = n => n.toLocaleString('en-US') + ' gp';
+        const row = (n, L, price) => L > 20 || price == null ? `<tr><td>${n}</td><td>too high for an item</td></tr>` : `<tr><td>${n}</td><td>level ${L} · ${gp(price)} · DC ${DCL[L]}</td></tr>`;
+        const ev = Math.max(3, 4 * r);
+        $('#sItemSum').textContent = `As an imbued item (rank ${r})`;
+        $('#sItem').innerHTML = row('Once, then used up', 2 * r - 1, SC[r]) + row('Once, on a trigger', 2 * r, TR[2 * r])
+          + row('Once per day', 2 * r + 1, WD[r]) + row('Every time, or always on', ev, PM[ev]);
+      }
+    }
     $('#block').innerHTML = blockHTML(c);
     $('#sBd').innerHTML = (res.lines.length ? res.lines.map(([n, v]) => `<tr><td>${esc(n)}</td><td>${v === null ? '' : (v > 0 ? '+' : '') + fmt(v)}</td></tr>`).join('') : '<tr><td>Nothing added yet</td><td>0</td></tr>')
       + `<tr class="tot"><td>Total, rounded up</td><td>${res.mana}</td></tr>`;
