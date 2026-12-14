@@ -7,7 +7,7 @@ Two free supplements for the *Pathfinder Second Edition* Remaster rules, and two
 ## Books (PDF)
 
 - **[*Mana and Steel* 0.6](https://gabriel-0-3.github.io/mana-casting/Mana_and_Steel.pdf)**: spellcasting with a mana pool and words, martial options, weapon, armor, and shield builders, imbued items, and progressive items.
-- **[*Beyond Mortal* 0.2](https://gabriel-0-3.github.io/mana-casting/Beyond_Mortal.pdf)**: four classes, and the things that change them.
+- **[*Beyond Mortal* 0.2.1](https://gabriel-0-3.github.io/mana-casting/Beyond_Mortal.pdf)**: four classes, and the things that change them.
 
 ## Tools
 
