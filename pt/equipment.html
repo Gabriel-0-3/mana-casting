@@ -1,0 +1,1430 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Criador de Equipamentos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;0,700;1,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f4efe6; --surface: #fbf8f2; --surface-2: #efe8dc; --ink: #241d16; --muted: #6d6152; --line: #ddd2c1;
+  --accent: #8b2e24; --accent-ink: #fff; --accent-soft: #f2dcd5; --warn: #9a5b00; --warn-soft: #f7e7c7; --ok: #2f6b3c;
+  --shadow: 0 1px 2px rgba(36,29,22,.06), 0 4px 14px rgba(36,29,22,.06);
+  --gutter: max(16px, env(safe-area-inset-left));
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15120e; --surface: #1d1914; --surface-2: #26211a; --ink: #ece3d4; --muted: #a39682; --line: #3a3228;
+    --accent: #e07d66; --accent-ink: #1a0f0b; --accent-soft: #3d221b; --warn: #e3a64a; --warn-soft: #3a2c14; --ok: #7fbf87;
+    --shadow: none; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "IBM Plex Sans", system-ui, sans-serif; }
+h1, h2, h3 { font-family: Spectral, Georgia, serif; font-weight: 700; margin: 0; letter-spacing: -.01em; }
+a { color: var(--accent); }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px var(--gutter) 96px; }
+header.top { margin-bottom: 20px; }
+header.top h1 { font-size: clamp(26px, 4vw, 36px); }
+header.top p { margin: 4px 0 0; color: var(--muted); max-width: 70ch; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
+@media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.side { position: sticky; top: 16px; }
+@media (max-width: 860px) { .side { position: static; } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; box-shadow: var(--shadow); }
+.card + .card { margin-top: 16px; }
+.card h2 { font-size: 19px; margin-bottom: 12px; }
+.hint { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 14px; }
+.row + .row { margin-top: 12px; }
+label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+select, input[type="text"], input[type="search"] { font: 15px "IBM Plex Sans", sans-serif; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%; min-width: 0; }
+select:disabled { opacity: .5; }
+select:focus, input:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 500 14px "IBM Plex Sans", sans-serif; padding: 7px 12px; border-radius: 8px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.seg button:disabled { opacity: .4; cursor: not-allowed; }
+.lbl { font-size: 12.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 14px 0 6px; }
+.traits { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.traits label { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; background: var(--bg); cursor: pointer; font-size: 14px; }
+.traits label.dis { opacity: .4; cursor: not-allowed; }
+.traits label .c { margin-left: auto; font: 500 12px "IBM Plex Mono", monospace; color: var(--muted); }
+.traits input { accent-color: var(--accent); }
+.big { display: flex; align-items: baseline; gap: 10px; }
+.big .die { font: 700 54px/1 Spectral, serif; }
+.big .pts { color: var(--muted); }
+.block { border-top: 2px solid var(--ink); margin-top: 14px; padding-top: 8px; }
+.block .name { display: flex; justify-content: space-between; align-items: baseline; font: 700 18px Spectral, serif; text-transform: uppercase; letter-spacing: .03em; }
+.block .name small { font: 600 12px "IBM Plex Sans", sans-serif; letter-spacing: .06em; }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.tags span { background: var(--accent); color: var(--accent-ink); font: 600 11px "IBM Plex Sans", sans-serif; text-transform: uppercase; letter-spacing: .05em; padding: 2px 6px; border-radius: 3px; }
+.tags span.r { background: #b3741a; color: #fff; }
+.block p { margin: 3px 0; }
+.lines { margin-top: 12px; border-top: 1px solid var(--line); font-size: 14px; }
+.lines div { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px dashed var(--line); }
+.lines div span:last-child { font-family: "IBM Plex Mono", monospace; }
+.lines div.tot { border-bottom: 0; border-top: 2px solid var(--ink); font-weight: 600; }
+.msg { margin-top: 10px; padding: 8px 10px; border-radius: 8px; font-size: 14px; }
+.msg.warn { background: var(--warn-soft); color: var(--warn); }
+.msg.ok { background: var(--surface-2); color: var(--ok); }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.btns button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 500 14px "IBM Plex Sans", sans-serif; padding: 7px 12px; border-radius: 8px; cursor: pointer; }
+.btns button.p { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.sugg { position: relative; }
+.sugg ul { position: absolute; z-index: 5; left: 0; right: 0; top: 100%; margin: 2px 0 0; padding: 4px; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; max-height: 260px; overflow: auto; box-shadow: var(--shadow); }
+.sugg li button { width: 100%; text-align: left; border: 0; background: transparent; color: var(--ink); font: 14px "IBM Plex Sans", sans-serif; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+.sugg li button:hover, .sugg li button:focus { background: var(--surface-2); }
+.sugg li small { color: var(--muted); margin-left: 6px; }
+table.ref { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.ref th, table.ref td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.ref th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+[hidden] { display: none !important; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.tabs button { border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 600 15px "IBM Plex Sans", sans-serif; padding: 8px 16px; border-radius: 8px; cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.intro { margin: 0 0 16px; color: var(--muted); max-width: 75ch; }
+.tw { overflow-x: auto; }
+.sum { font-weight: 600; margin: 12px 0 0; }
+.sum:empty, .hint:empty { display: none; }
+.lines + div .msg:first-child { margin-top: 10px; }
+.fbtn { border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 500 14px "IBM Plex Sans", sans-serif; padding: 7px 12px; border-radius: 8px; cursor: pointer; }
+.fbtn:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+.btns button:disabled { opacity: .45; cursor: not-allowed; }
+#eq-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 4px 24px; }
+#eq-list .item { padding-bottom: 12px; border-bottom: 1px dashed var(--line); }
+.mbar { display: none; }
+@media (max-width: 860px) {
+  .mbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; justify-content: space-between; align-items: baseline; gap: 12px;
+    padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -2px 10px rgba(0,0,0,.08); }
+  .mbar b { font: 700 22px Spectral, serif; margin-right: 4px; }
+  .mbar span { color: var(--muted); font-size: 14px; }
+  .mbar a { white-space: nowrap; text-decoration: none; font-weight: 600; }
+  .wrap { padding-bottom: 110px; }
+}
+@media (max-width: 520px) {
+  .wrap { padding-top: 18px; }
+  .tabs button { flex: 1 1 auto; padding: 8px 10px; }
+  .card { padding: 14px; }
+  .big .die { font-size: 44px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Criador de Equipamentos</h1>
+    <p>Construa armas, armaduras e escudos com as regras de <i>Mana e Aço</i> 0.6, salve-os e imbua-os com uma magia de mana.</p>
+    <p><a href="./">Calculadora de Conjuração por Mana</a> · Livros (PDF): <a href="../Mana_e_Aco.pdf"><i>Mana e Aço</i> 0.6</a> · <a href="../equipment.html">English version</a></p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Criadores">
+    <button type="button" role="tab" data-tab="w">Armas</button>
+    <button type="button" role="tab" data-tab="a">Armaduras</button>
+    <button type="button" role="tab" data-tab="s">Escudos</button>
+    <button type="button" role="tab" data-tab="i">Meus itens</button>
+  </nav>
+<section class="panel" id="tab-w" role="tabpanel" hidden>
+  <p class="intro">Construa uma arma ou um ataque desarmado com as regras de <i>Mana e Aço</i> 0.6, capítulo 2. Escolha uma categoria, uma empunhadura, um modo de ataque e traços; os pontos que sobram compram o dado de dano.</p>
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Partir de uma arma oficial</h2>
+        <div class="sugg">
+          <input type="search" id="w-offIn" placeholder="Digite o nome de uma arma, ex.: espada longa" autocomplete="off" aria-label="Arma oficial">
+          <ul id="w-offList" hidden></ul>
+        </div>
+        <p class="hint">Carrega a construção a partir do <i>Livro Básico do Jogador</i> e do <i>Livro Básico do Jogador 2</i>. Uma arma oficial mantém suas estatísticas; aqui você vê o que o criador dá com as mesmas partes.</p>
+        <div class="btns"><button id="w-newBtn">Nova arma</button></div>
+      </div>
+
+      <div class="card">
+        <h2>Base</h2>
+        <div class="row">
+          <label class="f">Nome<input type="text" id="w-name" placeholder="Arma sem nome"></label>
+          <label class="f">Tipo de dano<select id="w-dtype"><option value="B">Contundente</option><option value="P">Perfurante</option><option value="S">Cortante</option></select></label>
+        </div>
+        <div class="lbl">Categoria</div>
+        <div class="seg" id="w-cat"></div>
+        <div class="lbl">Empunhadura</div>
+        <div class="seg" id="w-hands"></div>
+        <div class="lbl">Modo de ataque</div>
+        <div class="seg" id="w-del"></div>
+        <div class="row" id="w-rangeRow" style="margin-top:12px">
+          <label class="f">Incremento de distância<select id="w-range"></select></label>
+          <label class="f">Recarga<select id="w-reload"></select></label>
+        </div>
+        <p class="hint" id="w-delHint"></p>
+      </div>
+
+      <div class="card">
+        <h2>Traços</h2>
+        <div class="row">
+          <label class="f">Mortal<select id="w-v-deadly"></select></label>
+          <label class="f">Fatal<select id="w-v-fatal"></select></label>
+          <label class="f">Arremesso<select id="w-v-thrown"></select></label>
+          <label class="f">Dispersão<select id="w-v-scatter"></select></label>
+          <label class="f">Capacidade<select id="w-v-capacity"></select></label>
+          <label class="f">Versátil<select id="w-v-versatile"></select></label>
+        </div>
+        <div class="lbl">Outros traços</div>
+        <div class="traits" id="w-traits"></div>
+        <p class="hint">Duas mãos: construída com uma mão; com as duas mãos o dado fica dois tamanhos maior, até d12. Justa: uma mão enquanto montado, com o dado um tamanho menor. Transformável: construa cada forma separadamente, pagando 1 ponto em cada.</p>
+      </div>
+
+      <div class="card">
+        <h2>Grupo</h2>
+        <label class="f">Grupo de armas<select id="w-group"></select></label>
+        <p class="hint" id="w-groupHint"></p>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <div class="big"><span class="die" id="w-oDie">d8</span><span class="pts" id="w-oPts"></span></div>
+        <div id="w-oMsgs"></div>
+        <div class="block">
+          <div class="name"><span id="w-oName">Arma sem nome</span><small id="w-oKind"></small></div>
+          <div class="tags" id="w-oTags"></div>
+          <p id="w-oDmg"></p>
+          <p id="w-oRange"></p>
+          <p id="w-oStats"></p>
+          <p id="w-oGroup"></p>
+        </div>
+        <div class="lines" id="w-oLines"></div>
+        <div class="btns">
+          <button class="p" id="w-copyBtn">Copiar como texto</button>
+          <button id="w-linkBtn">Copiar link</button>
+          <button id="w-saveBtn">Salvar em Meus itens</button>
+          <button id="w-saveNewBtn" hidden>Salvar como novo</button>
+        </div>
+        <p class="sum" id="w-iSum"></p>
+        <p class="hint" id="w-saveNote"></p>
+      </div>
+      <div class="card">
+        <h2>Imbuir uma magia de mana</h2>
+        <label class="f">Magia<select id="w-iSpell"></select></label>
+        <p class="hint" id="w-iNone">As magias que você salva na <a href="./">Calculadora de Conjuração por Mana</a> neste aparelho aparecem aqui. Você também pode digitar um grau.</p>
+        <div id="w-iMore" hidden>
+          <div class="row" id="w-iHandRow" style="margin-top:12px">
+            <label class="f">Nome da magia<input type="text" id="w-iName" placeholder="Magia sem nome"></label>
+            <label class="f">Grau<select id="w-iRank"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></label>
+          </div>
+          <div class="lbl">Com que frequência</div>
+          <div class="seg" id="w-iOften"></div>
+          <div class="lbl">Como funciona</div>
+          <div class="seg" id="w-iHow"></div>
+          <label class="f" id="w-iTrigRow" style="margin-top:12px">Gatilho<input type="text" id="w-iTrig" placeholder="Você acerta um Golpe com o item"></label>
+          <div class="lines" id="w-iLines"></div>
+          <div id="w-iMsgs"></div>
+        </div>
+        <p class="hint">O nível do item pronto é o maior entre o do item e o da magia, e o Preço soma os dois. Uma magia ativada por um acerto é calculada com distância de toque; uma magia sempre ativa é calculada com duração de 1 minuto. Regras completas: <i>Mana e Aço</i>, Itens Imbuídos.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2>Regras em resumo</h2>
+    <div class="tw"><table class="ref">
+      <tr><th>Parte</th><th>Pontos</th></tr>
+      <tr><td>Simples / marcial / avançada</td><td>3 / 5 / 6</td></tr>
+      <tr><td>Duas mãos (nunca num arco)</td><td>+4</td></tr>
+      <tr><td>Arco, besta, arma de fogo, lançador / funda</td><td>–2 / –1</td></tr>
+      <tr><td>Distância menor / distância maior / recarga 2</td><td>+1 / –1 / +1</td></tr>
+      <tr><td>Dado de dano pelos pontos restantes</td><td>0–1 d4, 2–3 d6, 4–5 d8, 6–7 d10, 8+ d12</td></tr>
+    </table></div>
+    <p class="hint">Regras completas, exemplos, Volume e Preço: <i>Mana e Aço</i>, O Criador de Armas, que também traz os novos traços de arma e os ataques desarmados.</p>
+  </div>
+</section>
+<section class="panel" id="tab-a" role="tabpanel" hidden>
+  <p class="intro">Construa uma armadura com as regras de <i>Mana e Aço</i> 0.6, capítulo 2. Escolha uma categoria, pegue desvantagens e traços, e gaste os pontos que sobram no bônus de CA e no limite de Destreza.</p>
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Partir de uma armadura oficial</h2>
+        <div class="sugg">
+          <input type="search" id="a-offIn" placeholder="Digite o nome de uma armadura, ex.: cota de malha" autocomplete="off" aria-label="Armadura oficial">
+          <ul id="a-offList" hidden></ul>
+        </div>
+        <p class="hint">Carrega a construção a partir do <i>Livro Básico do Jogador</i>, do <i>Treasure Vault</i> ou do <i>War of Immortals</i>. Uma armadura oficial mantém suas estatísticas; aqui você vê o que o criador dá com as mesmas partes.</p>
+        <div class="btns"><button id="a-newBtn">Nova armadura</button></div>
+      </div>
+
+      <div class="card">
+        <h2>Categoria</h2>
+        <label class="f">Nome<input type="text" id="a-name" placeholder="Armadura sem nome"></label>
+        <div class="lbl">Categoria</div>
+        <div class="seg" id="a-cat"></div>
+        <p class="hint" id="a-catHint"></p>
+      </div>
+
+      <div class="card">
+        <h2>Desvantagens e traços</h2>
+        <div class="lbl">Desvantagens (cada uma dá 1 ponto)</div>
+        <div class="traits" id="a-draw"></div>
+        <div class="lbl">Traços</div>
+        <div class="traits" id="a-traits"></div>
+        <p class="hint">Leveza é só para armadura leve: Volume L e nenhuma penalidade de teste. Laminar custa 1 ponto em armadura pesada e nada nas outras. Baluarte é de graça, só em armadura pesada com limite de Destreza +0.</p>
+      </div>
+
+      <div class="card">
+        <h2>Proteção</h2>
+        <p class="hint" style="margin-top:0">Cada +1 no bônus de CA ou no limite de Destreza custa 2 pontos. O limite de Destreza acompanha seus pontos até você escolher um.</p>
+        <div class="lbl">Bônus de CA</div>
+        <div class="seg" id="a-ac"></div>
+        <div class="lbl">Limite de Destreza</div>
+        <div class="seg" id="a-dex"></div>
+        <div class="btns"><button id="a-fillBtn">Ajustar o limite de Destreza aos pontos</button></div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <div class="big"><span class="die" id="a-oAC">+1</span><span class="pts" id="a-oPts"></span></div>
+        <div id="a-oMsgs"></div>
+        <div class="block">
+          <div class="name"><span id="a-oName">Armadura sem nome</span><small id="a-oKind"></small></div>
+          <div class="tags" id="a-oTags"></div>
+          <p id="a-oL1"></p>
+          <p id="a-oL2"></p>
+          <p id="a-oL3"></p>
+        </div>
+        <div class="lines" id="a-oLines"></div>
+        <div class="btns">
+          <button class="p" id="a-copyBtn">Copiar como texto</button>
+          <button id="a-linkBtn">Copiar link</button>
+          <button id="a-saveBtn">Salvar em Meus itens</button>
+          <button id="a-saveNewBtn" hidden>Salvar como novo</button>
+        </div>
+        <p class="sum" id="a-iSum"></p>
+        <p class="hint" id="a-saveNote"></p>
+      </div>
+      <div class="card">
+        <h2>Imbuir uma magia de mana</h2>
+        <label class="f">Magia<select id="a-iSpell"></select></label>
+        <p class="hint" id="a-iNone">As magias que você salva na <a href="./">Calculadora de Conjuração por Mana</a> neste aparelho aparecem aqui. Você também pode digitar um grau.</p>
+        <div id="a-iMore" hidden>
+          <div class="row" id="a-iHandRow" style="margin-top:12px">
+            <label class="f">Nome da magia<input type="text" id="a-iName" placeholder="Magia sem nome"></label>
+            <label class="f">Grau<select id="a-iRank"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></label>
+          </div>
+          <div class="lbl">Com que frequência</div>
+          <div class="seg" id="a-iOften"></div>
+          <div class="lbl">Como funciona</div>
+          <div class="seg" id="a-iHow"></div>
+          <label class="f" id="a-iTrigRow" style="margin-top:12px">Gatilho<input type="text" id="a-iTrig" placeholder="Você é atingido por um Golpe"></label>
+          <div class="lines" id="a-iLines"></div>
+          <div id="a-iMsgs"></div>
+        </div>
+        <p class="hint">O nível do item pronto é o maior entre o do item e o da magia, e o Preço soma os dois. Uma magia ativada por um acerto é calculada com distância de toque; uma magia sempre ativa é calculada com duração de 1 minuto. Regras completas: <i>Mana e Aço</i>, Itens Imbuídos.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2>Regras em resumo</h2>
+    <div class="tw"><table class="ref">
+      <tr><th>Categoria</th><th>Orçamento</th><th>Bônus de CA</th><th>Limite de Des</th><th>Teste</th><th>Velocidade</th><th>Volume</th></tr>
+      <tr><td>Leve</td><td>10</td><td>+1 a +2</td><td>+3 ou mais</td><td>–1</td><td>—</td><td>1</td></tr>
+      <tr><td>Média</td><td>10</td><td>+1 a +4</td><td>+1 ou mais</td><td>–2</td><td>–1,5 metro</td><td>2</td></tr>
+      <tr><td>Pesada</td><td>12</td><td>+1 a +6</td><td>+0 ou mais</td><td>–3</td><td>–3 metros</td><td>3 (4 com +6)</td></tr>
+    </table></div>
+    <p class="hint">Um limite de Destreza baixo, uma Força exigida alta e a penalidade de teste nunca dão pontos; só ruidosa, atravancante, ponderosa e +1 de Volume dão. Se você cumpre a Força exigida, ignora a penalidade de teste e a penalidade de Velocidade é 1,5 metro menor. Regras completas e exemplos: <i>Mana e Aço</i>, O Criador de Armaduras.</p>
+  </div>
+</section>
+<section class="panel" id="tab-s" role="tabpanel" hidden>
+  <p class="intro">Construa um escudo com as regras de <i>Mana e Aço</i> 0.6, capítulo 2. Todo escudo começa com CA +1, Dureza 3 e Volume 1, com 5 pontos. Pegue desvantagens e gaste os pontos no bônus de CA, na Dureza, nos Pontos de Vida e em traços.</p>
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Partir de um escudo oficial</h2>
+        <div class="sugg">
+          <input type="search" id="s-offIn" placeholder="Digite o nome de um escudo, ex.: escudo de torre" autocomplete="off" aria-label="Escudo oficial">
+          <ul id="s-offList" hidden></ul>
+        </div>
+        <p class="hint">Carrega a construção a partir do <i>Livro Básico do Jogador</i> ou do <i>Treasure Vault</i>. Um escudo oficial mantém suas estatísticas; aqui você vê o que o criador dá com as mesmas partes.</p>
+        <div class="btns"><button id="s-newBtn">Novo escudo</button></div>
+      </div>
+
+      <div class="card">
+        <h2>Desvantagens</h2>
+        <label class="f">Nome<input type="text" id="s-name" placeholder="Escudo sem nome"></label>
+        <div class="lbl">Volume extra (cada +1 dá 1 ponto)</div>
+        <div class="seg" id="s-bulkp"></div>
+        <div class="lbl">Penalidade de Velocidade (cada –1,5 metro dá 1 ponto)</div>
+        <div class="seg" id="s-spd"></div>
+        <p class="hint">Pesado não dá pontos: um personagem forte nem percebe. Um bônus de CA +3 acrescenta pesado 2 e precisa de pelo menos +2 de Volume.</p>
+      </div>
+
+      <div class="card">
+        <h2>Bônus de CA e resistência</h2>
+        <div class="lbl">Bônus de CA (+2 custa 1 ponto, +3 custa 3)</div>
+        <div class="seg" id="s-ac"></div>
+        <div class="lbl">Dureza (cada +1 custa 2 pontos e acrescenta 4 Pontos de Vida)</div>
+        <div class="seg" id="s-hard"></div>
+        <div class="lbl">Pontos de Vida extras (cada +4 custa 1 ponto)</div>
+        <div class="seg" id="s-hpx"></div>
+      </div>
+
+      <div class="card">
+        <h2>Traços</h2>
+        <div class="traits" id="s-traits"></div>
+        <label class="f" style="margin-top:10px">Defletor contra<select id="s-defl">
+          <option value="bludgeoning">contundente</option><option value="piercing">perfurante</option><option value="slashing">cortante</option><option value="physical ranged">físico à distância</option>
+        </select></label>
+        <p class="hint">Broquel e dobrável precisam de bônus de CA +1 e reduzem os Pontos de Vida à metade. Buscar Cobertura eleva o bônus de CA a +4 enquanto você Busca Cobertura com o escudo erguido, e custa 2 pontos para cada +1 que acrescenta. Construa uma arma integrada com o <a href="#w" data-goto="w">criador de armas</a> como uma arma marcial de uma mão do grupo escudo.</p>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <div class="big"><span class="die" id="s-oAC">+1</span><span class="pts" id="s-oPts"></span></div>
+        <div id="s-oMsgs"></div>
+        <div class="block">
+          <div class="name"><span id="s-oName">Escudo sem nome</span><small id="s-oKind"></small></div>
+          <div class="tags" id="s-oTags"></div>
+          <p id="s-oL1"></p>
+          <p id="s-oL2"></p>
+        </div>
+        <div class="lines" id="s-oLines"></div>
+        <div class="btns">
+          <button class="p" id="s-copyBtn">Copiar como texto</button>
+          <button id="s-linkBtn">Copiar link</button>
+          <button id="s-saveBtn">Salvar em Meus itens</button>
+          <button id="s-saveNewBtn" hidden>Salvar como novo</button>
+        </div>
+        <p class="sum" id="s-iSum"></p>
+        <p class="hint" id="s-saveNote"></p>
+      </div>
+      <div class="card">
+        <h2>Imbuir uma magia de mana</h2>
+        <label class="f">Magia<select id="s-iSpell"></select></label>
+        <p class="hint" id="s-iNone">As magias que você salva na <a href="./">Calculadora de Conjuração por Mana</a> neste aparelho aparecem aqui. Você também pode digitar um grau.</p>
+        <div id="s-iMore" hidden>
+          <div class="row" id="s-iHandRow" style="margin-top:12px">
+            <label class="f">Nome da magia<input type="text" id="s-iName" placeholder="Magia sem nome"></label>
+            <label class="f">Grau<select id="s-iRank"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></label>
+          </div>
+          <div class="lbl">Com que frequência</div>
+          <div class="seg" id="s-iOften"></div>
+          <div class="lbl">Como funciona</div>
+          <div class="seg" id="s-iHow"></div>
+          <label class="f" id="s-iTrigRow" style="margin-top:12px">Gatilho<input type="text" id="s-iTrig" placeholder="Você é atingido por um Golpe com o escudo erguido"></label>
+          <div class="lines" id="s-iLines"></div>
+          <div id="s-iMsgs"></div>
+        </div>
+        <p class="hint">O nível do item pronto é o maior entre o do item e o da magia, e o Preço soma os dois. Uma magia ativada por um acerto é calculada com distância de toque; uma magia sempre ativa é calculada com duração de 1 minuto. Regras completas: <i>Mana e Aço</i>, Itens Imbuídos.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2>Regras em resumo</h2>
+    <div class="tw"><table class="ref">
+      <tr><th>Custo</th><th>Compra</th></tr>
+      <tr><td>1</td><td>bônus de CA +2; 4 Pontos de Vida extras; broquel, defletor, dobrável, inscrito, arremesso de escudo (6 metros)</td></tr>
+      <tr><td>2</td><td>+1 de Dureza (com 4 Pontos de Vida); arreado, arma integrada, disparador, arremesso de escudo (9 metros); Buscar Cobertura, por +1 que acrescenta</td></tr>
+      <tr><td>3</td><td>bônus de CA +3 (com pesado 2 e pelo menos +2 de Volume)</td></tr>
+    </table></div>
+    <p class="hint">Preço: 1 po, +1 po com Dureza 4 ou 5, +1 po por ponto gasto em traços que não sejam Buscar Cobertura, +8 po por Buscar Cobertura. Um bônus de CA +3 ou Dureza 6 deixa o escudo de nível 1 por 20 po. Regras completas e exemplos: <i>Mana e Aço</i>, O Criador de Escudos.</p>
+  </div>
+</section>
+<section class="panel" id="tab-i" role="tabpanel" hidden>
+  <div class="card">
+    <h2>Meus itens</h2>
+    <p class="hint" id="eq-count"></p>
+    <div class="btns">
+      <button type="button" id="eq-exportTxt">Exportar como texto</button>
+      <button type="button" id="eq-exportJson">Exportar arquivo</button>
+      <label class="fbtn">Importar arquivo<input type="file" id="eq-import" accept=".json,application/json" hidden></label>
+    </div>
+    <p class="hint" id="eq-note">Os itens ficam guardados neste navegador, neste aparelho. Exporte um arquivo para guardar uma cópia ou levá-los para outro aparelho, e importe-o lá.</p>
+    <div id="eq-list"></div>
+  </div>
+</section>
+</div>
+<div class="mbar" id="eq-bar" hidden><span id="eq-barTxt"></span><a href="#" id="eq-barGo">Detalhes ↓</a></div>
+
+<script>
+const EQ = (() => {
+  const KEYS = ['w', 'a', 's'];
+  const KIND = { w: 'weapon', a: 'armor', s: 'shield' };
+  const KNAME = { w: 'Arma', a: 'Armadura', s: 'Escudo' };
+  const KOF = { weapon: 'w', armor: 'a', shield: 's' };
+  const SC = [0, 4, 12, 30, 70, 150, 300, 600, 1300, 3000, 8000], WD = [0, 60, 160, 360, 700, 1400, 3000, 6500, 15000, 40000];
+  const TRP = { 2: 7, 4: 20, 6: 50, 8: 100, 10: 180, 12: 400, 14: 800, 16: 1600, 18: 4800, 20: 14000 };
+  const PM = [0, 20, 35, 60, 100, 160, 250, 360, 500, 700, 900, 1300, 2000, 3000, 4500, 6500, 10000, 15000, 24000, 40000, 70000];
+  const DCL = [0, 15, 16, 18, 19, 20, 22, 23, 24, 26, 27, 28, 30, 31, 32, 34, 35, 36, 38, 39, 40];
+  const OFTEN = [['used', 'Uma vez, e se esgota'], ['trig', 'Uma vez, por um gatilho'], ['day', 'Uma vez por dia'], ['every', 'Toda vez, ou sempre ativa']];
+  const HOW = [['act', 'Ativada'], ['trig', 'Por gatilho'], ['on', 'Sempre ativa']];
+  const SPELLS = 'freeform-spells', ITEMS = 'equipment-items';
+  const B = {}, IM = { w: null, a: null, s: null }, SAVED = { w: null, a: null, s: null }, CUR = {}, INIT = {};
+  const el = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let tab = 'w', ready = false, pendingDelete = null;
+
+  // ---------- money
+  function money(cp) {
+    cp = Math.round(cp);
+    const g = Math.floor(cp / 100), s = Math.floor((cp % 100) / 10), c = cp % 10, out = [];
+    if (g) out.push(g.toLocaleString('pt-BR') + ' po');
+    if (s) out.push(s + ' pp');
+    if (c) out.push(c + ' pc');
+    return out.join(' ') || '0 po';
+  }
+
+  // ---------- start: read the hash
+  (() => {
+    const h = location.hash.slice(1);
+    if (h === 'items') { tab = 'i'; return; }
+    const m = /^([was])(?:=([\s\S]*))?$/.exec(h);
+    if (!m) return;
+    tab = m[1];
+    if (!m[2]) return;
+    try {
+      const o = JSON.parse(decodeURIComponent(m[2]));
+      if (o && typeof o === 'object') { if (o.imbue) IM[m[1]] = cleanImbue(o.imbue); delete o.imbue; INIT[m[1]] = o; }
+    } catch (e) {}
+  })();
+  function cleanImbue(i) {
+    if (!i || typeof i !== 'object') return null;
+    const r = Math.max(1, Math.min(10, Math.floor(+i.rank) || 1));
+    const out = { src: i.src === 'hand' ? 'hand' : 'saved', spellId: i.spellId ? String(i.spellId) : '', name: String(i.name || '').slice(0, 80), rank: r, mana: +i.mana || 0,
+      often: OFTEN.some(o => o[0] === i.often) ? i.often : 'every', how: HOW.some(o => o[0] === i.how) ? i.how : 'trig', trig: String(i.trig || '').slice(0, 200) };
+    if (typeof i.cast === 'string') out.cast = i.cast;
+    return fixHow(out);
+  }
+  function fixHow(i) {
+    if (i.often === 'trig') i.how = 'trig';
+    else if (i.often === 'every' && i.how === 'act') i.how = 'trig';
+    else if (i.often !== 'every' && i.how === 'on') i.how = 'act';
+    return i;
+  }
+
+  // ---------- spells from the calculator
+  function spells() {
+    try { const a = JSON.parse(localStorage.getItem(SPELLS) || '[]'); return Array.isArray(a) ? a.filter(s => s && s.id).sort((x, y) => String(x.name).localeCompare(String(y.name))) : []; }
+    catch (e) { return []; }
+  }
+  function imbueOf(i) {
+    if (!i || !i.rank) return null;
+    const r = i.rank;
+    let L, gp;
+    if (i.often === 'used') { L = 2 * r - 1; gp = SC[r]; }
+    else if (i.often === 'trig') { L = 2 * r; gp = TRP[2 * r]; }
+    else if (i.often === 'day') { L = 2 * r + 1; gp = WD[r]; }
+    else { L = Math.max(3, 4 * r); gp = PM[L]; }
+    if (L > 20 || gp == null) return { L, bad: true };
+    return { L, cp: gp * 100 };
+  }
+  function finish(K) {
+    const base = B[K].info(), i = IM[K], im = imbueOf(i);
+    const level = im && !im.bad ? Math.max(base.level, im.L) : base.level;
+    const cp = base.cp + (im && !im.bad ? im.cp : 0);
+    return { base, i, im, level, cp, dc: DCL[Math.max(1, level)] };
+  }
+  const oftenName = v => (OFTEN.find(o => o[0] === v) || OFTEN[3])[1];
+  const howName = v => (HOW.find(o => o[0] === v) || HOW[1])[1];
+  function imbueLines(f) {
+    if (!f.i) return [];
+    const i = f.i, nm = i.name || 'Magia sem nome';
+    const out = [`Magia imbuída: ${nm} (grau ${i.rank}${i.mana ? ', ' + i.mana + ' de mana' : ''}); ${oftenName(i.often).toLowerCase()}; ${howName(i.how).toLowerCase()}${i.how === 'trig' && i.trig ? ' (' + i.trig + ')' : ''}`];
+    if (f.im && f.im.bad) out.push(`A magia deixaria o item de nível ${f.im.L}, alto demais para um item.`);
+    else {
+      out.push(`Item pronto: nível ${f.level}; Preço ${money(f.cp)}; CD de magia ${f.dc}, ataque de magia +${f.dc - 10}`);
+      if (i.often === 'every') out.push('A magia ocupa um espaço de runa de propriedade.');
+    }
+    return out;
+  }
+  function text(K) {
+    const f = finish(K);
+    return [f.base.text, ...imbueLines(f)].join('\n');
+  }
+
+  // ---------- imbue card
+  function seg(box, items, cur, pick) {
+    box.innerHTML = '';
+    for (const [v, l, dis] of items) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = l; b.setAttribute('aria-pressed', String(v === cur)); if (dis) b.disabled = true;
+      b.onclick = () => { pick(v); changed(K0(box)); };
+      box.appendChild(b);
+    }
+  }
+  const K0 = node => node.id[0];
+  function fillSpells(K) {
+    const sel = el(K + '-iSpell'), list = spells(), i = IM[K];
+    const opts = ['<option value="">Nenhuma magia</option>'];
+    for (const s of list) {
+      const r = +s.rank || 0;
+      opts.push(`<option value="id:${esc(s.id)}"${r ? '' : ' disabled'}>${esc(s.name || 'Magia sem nome')} (${r ? 'grau ' + r : 'truque, não pode ser imbuído'})</option>`);
+    }
+    if (i && i.src === 'saved' && !list.some(s => s.id === i.spellId)) opts.push(`<option value="keep">${esc(i.name || 'Magia sem nome')} (grau ${i.rank}, guardada com este item)</option>`);
+    opts.push('<option value="hand">Digitar um grau</option>');
+    sel.innerHTML = opts.join('');
+    sel.value = !i ? '' : i.src === 'hand' ? 'hand' : list.some(s => s.id === i.spellId) ? 'id:' + i.spellId : 'keep';
+    el(K + '-iNone').hidden = list.length > 0;
+  }
+  function renderImbue(K) {
+    if (!B[K]) return;
+    const i = IM[K];
+    fillSpells(K);
+    el(K + '-iMore').hidden = !i;
+    el(K + '-iHandRow').hidden = !i || i.src !== 'hand';
+    const f = finish(K);
+    if (i) {
+      el(K + '-iName').value = i.name; el(K + '-iRank').value = String(i.rank);
+      seg(el(K + '-iOften'), OFTEN, i.often, v => { i.often = v; fixHow(i); });
+      seg(el(K + '-iHow'), HOW.map(([v, l]) => [v, l, (i.often === 'trig' && v !== 'trig') || (i.often === 'every' && v === 'act') || (i.often !== 'every' && v === 'on')]), i.how, v => { i.how = v; });
+      el(K + '-iTrigRow').hidden = i.how !== 'trig';
+      el(K + '-iTrig').value = i.trig;
+      const im = f.im, rows = [];
+      rows.push([`${KNAME[K]}, ${K === 's' ? 'como construído' : 'como construída'}`, `nível ${f.base.level} · ${money(f.base.cp)}`]);
+      rows.push([`Magia, ${oftenName(i.often).toLowerCase()}`, im.bad ? `nível ${im.L}, alto demais` : `nível ${im.L} · ${money(im.cp)}`]);
+      el(K + '-iLines').innerHTML = rows.map(([a, b]) => `<div><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join('')
+        + (im.bad ? '' : `<div class="tot"><span>Item pronto</span><span>nível ${f.level} · ${money(f.cp)}</span></div>`);
+      const msgs = [];
+      if (im.bad) msgs.push(`<div class="msg warn">Isso deixa o item de nível ${im.L}. Um item não pode passar do nível 20${i.often === 'every' ? ', então uma magia que funciona toda vez pode ser no máximo de 5º grau' : ''}.</div>`);
+      else {
+        msgs.push(`<div class="msg ok">CD de magia ${f.dc}, ataque de magia +${f.dc - 10}. Qualquer um pode usá-lo, seja qual for sua tradição.</div>`);
+        if (i.often === 'every') msgs.push(`<div class="msg ok">A magia ocupa um espaço de runa de propriedade.</div>`);
+      }
+      el(K + '-iMsgs').innerHTML = msgs.join('');
+    }
+    el(K + '-iSum').textContent = i && f.im && !f.im.bad ? `Item pronto: nível ${f.level} · ${money(f.cp)}` : '';
+    el(K + '-saveBtn').textContent = SAVED[K] ? 'Salvar alterações' : 'Salvar em Meus itens';
+    el(K + '-saveNewBtn').hidden = !SAVED[K];
+  }
+  function wireImbue(K) {
+    el(K + '-iSpell').onchange = e => {
+      const v = e.target.value;
+      if (!v) IM[K] = null;
+      else if (v === 'keep') {}
+      else if (v === 'hand') IM[K] = fixHow({ src: 'hand', spellId: '', name: '', rank: 1, mana: 0, often: IM[K] ? IM[K].often : 'every', how: IM[K] ? IM[K].how : 'trig', trig: IM[K] ? IM[K].trig : '' });
+      else {
+        const s = spells().find(x => 'id:' + x.id === v);
+        if (s) IM[K] = fixHow({ src: 'saved', spellId: s.id, name: String(s.name || ''), rank: Math.max(1, Math.min(10, +s.rank || 1)), mana: +s.mana || 0, cast: s.cast,
+          often: IM[K] ? IM[K].often : 'every', how: IM[K] ? IM[K].how : 'trig', trig: IM[K] ? IM[K].trig : '' });
+      }
+      changed(K);
+    };
+    el(K + '-iName').oninput = e => { if (IM[K]) { IM[K].name = e.target.value.slice(0, 80); writeHash(K); } };
+    el(K + '-iRank').onchange = e => { if (IM[K]) { IM[K].rank = +e.target.value; changed(K); } };
+    el(K + '-iTrig').oninput = e => { if (IM[K]) { IM[K].trig = e.target.value.slice(0, 200); writeHash(K); } };
+    el(K + '-saveBtn').onclick = () => save(K, false);
+    el(K + '-saveNewBtn').onclick = () => save(K, true);
+  }
+
+  // ---------- hash
+  function stateOf(S) { return { ...S, official: S.official ? S.official.name : null }; }
+  function writeHash(K) {
+    if (tab !== K || !CUR[K]) return;
+    const o = stateOf(CUR[K]);
+    if (IM[K]) { const { cast, ...rest } = IM[K]; o.imbue = rest; }
+    try { history.replaceState(null, '', '#' + K + '=' + encodeURIComponent(JSON.stringify(o))); } catch (e) {}
+  }
+  function changed(K, S) {
+    if (S) CUR[K] = S;
+    writeHash(K);
+    if (B[K]) renderImbue(K);
+    bar();
+  }
+  // ---------- bottom bar on narrow screens
+  function bar() {
+    const b = el('eq-bar'); if (!b) return;
+    if (tab === 'i' || !B[tab]) { b.hidden = true; return; }
+    const big = el(tab + (tab === 'w' ? '-oDie' : '-oAC')).textContent, pts = el(tab + '-oPts').textContent;
+    const f = finish(tab), extra = f.i && f.im && !f.im.bad ? ` · item ${f.level}` : '';
+    el('eq-barTxt').innerHTML = `<b>${esc(big)}</b> ${esc(pts)}${esc(extra)}`;
+    b.hidden = false;
+  }
+
+  // ---------- saved items
+  function readItems() { try { const a = JSON.parse(localStorage.getItem(ITEMS) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function writeItems(a) { try { localStorage.setItem(ITEMS, JSON.stringify(a)); return true; } catch (e) { return false; } }
+  const newId = () => 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  function record(K, id) {
+    const f = finish(K);
+    return { id, kind: KIND[K], name: f.base.name, state: stateOf(CUR[K]), imbue: IM[K] ? { ...IM[K] } : null,
+      level: f.level, price: f.cp, text: text(K), updatedAt: new Date().toISOString() };
+  }
+  function save(K, asNew) {
+    const a = readItems();
+    const id = SAVED[K] && !asNew ? SAVED[K] : newId();
+    const rec = record(K, id);
+    const i = a.findIndex(x => x.id === id);
+    if (i >= 0) a[i] = rec; else a.push(rec);
+    const ok = writeItems(a);
+    if (ok) SAVED[K] = id;
+    el(K + '-saveNote').textContent = ok ? `"${rec.name}" foi salvo em Meus itens.` : 'Este navegador não deixou a página salvar. Tente Exportar arquivo em Meus itens.';
+    renderImbue(K); renderItems();
+  }
+  function open(rec) {
+    const K = KOF[rec.kind]; if (!K || !B[K]) return;
+    IM[K] = rec.imbue ? cleanImbue(rec.imbue) : null;
+    SAVED[K] = rec.id;
+    show(K);
+    B[K].load(rec.state || {});
+    el(K + '-saveNote').textContent = `"${rec.name}" aberto. As alterações salvam por cima; Salvar como novo mantém os dois.`;
+  }
+  function renderItems() {
+    const box = el('eq-list'); if (!box) return;
+    const a = readItems().sort((x, y) => String(x.name).localeCompare(String(y.name)));
+    el('eq-count').textContent = a.length ? `${a.length} ${a.length === 1 ? 'item salvo' : 'itens salvos'} neste aparelho.` : 'Nada salvo ainda. Construa um item e toque em Salvar em Meus itens.';
+    el('eq-exportTxt').disabled = el('eq-exportJson').disabled = !a.length;
+    box.innerHTML = a.map(r => {
+      const imb = r.imbue ? `<p><b>Imbuída</b> ${esc(r.imbue.name || 'Magia sem nome')}, grau ${esc(r.imbue.rank)}, ${esc(oftenName(r.imbue.often).toLowerCase())}</p>` : '';
+      return `<div class="item"><div class="block"><div class="name"><span>${esc(r.name)}</span><small>${esc(KNAME[KOF[r.kind]] || '')} · Item ${esc(r.level)}</small></div>
+        <p><b>Preço</b> ${esc(money(+r.price || 0))}</p>${imb}</div>
+        <div class="btns"><button type="button" class="p" data-open="${esc(r.id)}">Abrir</button><button type="button" data-copy="${esc(r.id)}">Copiar como texto</button>
+        <button type="button" data-del="${esc(r.id)}">${pendingDelete === r.id ? 'Toque de novo para apagar' : 'Apagar'}</button></div></div>`;
+    }).join('');
+  }
+  function download(name, txt, type) {
+    const url = URL.createObjectURL(new Blob([txt], { type }));
+    const l = document.createElement('a'); l.href = url; l.download = name; document.body.appendChild(l); l.click(); l.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  function wireItems() {
+    el('eq-list').onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      const a = readItems();
+      if (b.dataset.open) { const r = a.find(x => x.id === b.dataset.open); if (r) open(r); return; }
+      if (b.dataset.copy) {
+        const r = a.find(x => x.id === b.dataset.copy);
+        if (r && navigator.clipboard) navigator.clipboard.writeText(r.text || r.name).then(() => { b.textContent = 'Copiado'; setTimeout(() => b.textContent = 'Copiar como texto', 1500); });
+        return;
+      }
+      if (b.dataset.del) {
+        const id = b.dataset.del;
+        if (pendingDelete !== id) { pendingDelete = id; renderItems(); return; }
+        pendingDelete = null; writeItems(a.filter(x => x.id !== id));
+        for (const K of KEYS) if (SAVED[K] === id) { SAVED[K] = null; renderImbue(K); }
+        renderItems();
+      }
+    };
+    el('eq-exportTxt').onclick = () => download('equipamentos.txt', readItems().map(r => r.text || r.name).join('\n\n----------\n\n'), 'text/plain');
+    el('eq-exportJson').onclick = () => download('equipamentos.json', JSON.stringify({ format: ITEMS, version: 1, items: readItems() }, null, 1), 'application/json');
+    el('eq-import').onchange = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try {
+        const j = JSON.parse(await f.text()), list = Array.isArray(j) ? j : j.items;
+        if (!Array.isArray(list)) throw new Error('format');
+        const a = readItems(); let n = 0;
+        for (const r of list) {
+          if (!r || !KOF[r.kind] || !r.state || typeof r.state !== 'object') continue;
+          a.push({ id: newId(), kind: r.kind, name: String(r.name || 'Item sem nome').slice(0, 80), state: r.state, imbue: r.imbue ? cleanImbue(r.imbue) : null,
+            level: Math.max(0, Math.min(20, Math.floor(+r.level) || 0)), price: Math.max(0, +r.price || 0), text: String(r.text || '').slice(0, 4000), updatedAt: new Date().toISOString() });
+          n++;
+        }
+        writeItems(a); renderItems(); el('eq-note').textContent = `${n} ${n === 1 ? 'item importado' : 'itens importados'}.`;
+      } catch (err) { el('eq-note').textContent = 'Esse arquivo não é um arquivo de itens deste criador.'; }
+      e.target.value = '';
+    };
+  }
+
+  // ---------- tabs
+  function show(K) {
+    tab = K;
+    for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-selected', String(b.dataset.tab === K));
+    for (const p of document.querySelectorAll('section.panel')) p.hidden = p.id !== 'tab-' + K;
+    if (K === 'i') { try { history.replaceState(null, '', '#items'); } catch (e) {} renderItems(); }
+    else { writeHash(K); renderImbue(K); }
+    bar();
+  }
+  function boot() {
+    for (const b of document.querySelectorAll('.tabs button')) b.onclick = () => { show(b.dataset.tab); window.scrollTo(0, 0); };
+    for (const l of document.querySelectorAll('[data-goto]')) l.onclick = e => { e.preventDefault(); show(l.dataset.goto); window.scrollTo(0, 0); };
+    wireItems();
+    el('eq-barGo').onclick = e => { e.preventDefault(); if (B[tab]) el(tab + '-oPts').closest('.card').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    for (const K of KEYS) if (B[K]) wireImbue(K);
+    const again = () => { for (const K of KEYS) renderImbue(K); if (tab === 'i') renderItems(); };
+    window.addEventListener('focus', again);
+    window.addEventListener('storage', e => { if (e.key === SPELLS || e.key === ITEMS) again(); });
+    ready = true;
+    show(tab);
+  }
+
+  return {
+    initial: K => INIT[K] || null,
+    changed,
+    text,
+    reg(K, api) { B[K] = api; },
+    detach(K) { SAVED[K] = null; },
+    reset(K) { SAVED[K] = null; IM[K] = null; },
+    boot,
+    money,
+  };
+})();
+
+</script>
+<script id="wdata" type="application/json">{"weapons":[{"name":"Adze","cat":"martial","hands":2,"del":"melee","dtype":"S","tr":["forceful","sweep"],"v":{},"die":"d10","group":"axe","pt":"Enxó"},{"name":"Arbalest","cat":"martial","hands":2,"del":"crossbow","dtype":"P","tr":["backstabber"],"v":{},"die":"d10","group":"crossbow","range":120,"offrange":110,"reload2":false,"pt":"Arbaleste"},{"name":"Bastard Sword","cat":"martial","hands":1,"del":"melee","dtype":"S","tr":["two-hand"],"v":{},"die":"d8","group":"sword","twohanddie":"d12","pt":"Espada Bastarda"},{"name":"Battle Axe","cat":"martial","hands":1,"del":"melee","dtype":"S","tr":["sweep"],"v":{},"die":"d8","group":"axe","pt":"Machado de Batalha"},{"name":"Blowgun","cat":"simple","hands":1,"del":"launcher","dtype":"P","tr":["agile","nonlethal"],"v":{},"die":"","group":"dart","range":20,"offrange":20,"reload2":false,"pt":"Zarabatana"},{"name":"Bo Staff","cat":"martial","hands":2,"del":"melee","dtype":"B","tr":["parry","reach","trip"],"v":{},"die":"d8","group":"club","pt":"Bastão Bo"},{"name":"Bola","cat":"martial","hands":1,"del":"melee","dtype":"B","tr":["nonlethal","trip"],"v":{"thrown":20},"die":"d6","group":"sling","pt":"Boleadeira"},{"name":"Breaching Pike","cat":"martial","hands":1,"del":"melee","dtype":"P","tr":["razing","reach"],"v":{},"die":"d6","group":"spear","pt":"Pique de Arrombamento"},{"name":"Capturing Spetum","cat":"advanced","hands":2,"del":"melee","dtype":"P","tr":["hampering","reach","trip"],"v":{},"die":"d10","group":"polearm","pt":"Espeto de Captura"},{"name":"Clan Dagger","cat":"simple","hands":1,"del":"melee","dtype":"P","tr":["agile","parry"],"v":{"versatile":"B"},"die":"d4","group":"knife","pt":"Adaga de Clã"},{"name":"Claw Blade","cat":"martial","hands":1,"del":"melee","dtype":"S","tr":["agile","disarm","finesse"],"v":{"deadly":"d8","versatile":"P"},"die":"d4","group":"knife","pt":"Lâmina de Garra"},{"name":"Club","cat":"simple","hands":1,"del":"melee","dtype":"B","tr":[],"v":{"thrown":10},"die":"d6","group":"club","pt":"Clava"},{"name":"Crossbow","cat":"simple","hands":2,"del":"crossbow","dtype":"P","tr":[],"v":{},"die":"d8","group":"crossbow","range":120,"offrange":120,"reload2":false,"pt":"Besta"},{"name":"Dagger","cat":"simple","hands":1,"del":"melee","dtype":"P","tr":["agile","finesse"],"v":{"thrown":10,"versatile":"S"},"die":"d4","group":"knife","pt":"Adaga"},{"name":"Daikyu","cat":"advanced","hands":1,"del":"bow","dtype":"P","tr":["forceful","propulsive"],"v":{},"die":"d8","group":"bow","range":60,"offrange":80,"reload2":false,"pt":"Daikyu"},{"name":"Dart","cat":"simple","hands":1,"del":"melee","dtype":"P","tr":["agile"],"v":{"thrown":20},"die":"d4","group":"dart","pt":"Dardo"},{"name":"Dogslicer","cat":"martial","hands":1,"del":"melee","dtype":"S","tr":["agile","backstabber","finesse"],"v":{},"die":"d6","group":"sword","pt":"Fatia-Cão"},{"name":"Dwarven War Axe","cat":"advanced","hands":1,"del":"melee","dtype":"S","tr":["sweep","two-hand"],"v":{},"die":"d8","group":"axe","twohanddie":"d12","pt":"Machado de Guerra Anão"},{"name":"Elven Curve Blade","cat":"martial","hands":2,"del":"melee","dtype":"S","tr":["finesse","forceful"],"v":{},"die":"d8","group":"sword","pt":"Lâmina Curva Élfica"},{"name":"Falchion","cat":"martial","hands":2,"del":"melee","dtype":"S","tr":["forceful","sweep"],"v":{},"die":"d10","group":"sword","pt":"Falcione"},{"name":"Fangwire","cat":"martial","hands":1,"del":"melee","dtype":"S","tr":["agile","backstabber","finesse","grapple"],"v":{"deadly":"d8"},"die":"d4","group":"brawling","pt":"Fio-Presa"},{"name":"Filcher's Fork","cat":"martial","hands":1,"del":"melee","dtype":"P","tr":["agile","backstabber","finesse"],"v":{"deadly":"d6","thrown":20},"die":"d4","group":"spear","pt":"Garfo do Gatuno"},{"name":"Flail","cat":"martial","hands":1,"del":"melee","dtype":"B","tr":["disarm","sweep","trip"],"v":{},"die":"d6","group":"flail","pt":"Mangual"},{"name":"Gauntlet","cat":"simple","hands":1,"del":"melee","dtype":"B","tr":["agile","free-hand"],"v":{},"die":"d4","group":"brawling","pt":"Manopla"},{"name":"Glaive","cat":"martial","hands":2,"del":"melee","dtype":"S","tr":["forceful","reach"],"v":{"deadly":"d8"},"die":"d8","group":"polearm","pt":"Glaive"},{"name":"Gnome Flickmace","cat":"advanced","hands":1,"del":"melee","dtype":"B","tr":["reach","sweep"],"v":{},"die":"d6","group":"flail","pt":"Maça-Chicote Gnoma"},{"name":"Gnome Hooked Hammer","cat":"martial","hands":1,"del":"melee","dtype":"B","tr":["trip","two-hand"],"v":{"versatile":"P"},"die":"d6","group":"hammer","twohanddie":"d10","pt":"Martelo de Gancho Gnomo"},{"name":"Greataxe","cat":"martial","hands":2,"del":"melee","dtype":"S","tr":["sweep"],"v":{},"die":"d12","group":"axe","pt":"Machado Grande"},{"name":"Greatclub","cat":"martial","hands":2,"del":"melee","dtype":"B","tr":["backswing","shove"],"v":{},"die":"d10","group":"club","pt":"Clava Grande"},{"name":"Greatpick","cat":"martial","hands":2,"del":"melee","dtype":"P","tr":[],"v":{"fatal":"d12"},"die":"d10","group":"pick","pt":"Picareta Grande"},{"name":"Greatsword","cat":"martial","hands":2,"del":"melee","dtype":"S","tr":[],"v":{"versatile":"P"},"die":"d12","group":"sword","pt":"Espada Grande"},{"name":"Guisarme","cat":"martial","hands":2,"del":"melee","dtype":"S","tr":["reach","trip"],"v":{},"die":"d10","group":"polearm","pt":"Bisarma"},{"name":"Halberd","cat":"martial","hands":2,"del":"melee","dtype":"P","tr":["reach"],"v":{"versatile":"S"},"die":"d10","group":"polearm","pt":"Alabarda"},{"name":"Halfling Sling Staff","cat":"martial","hands":2,"del":"sling","dtype":"B","tr":["propulsive"],"v":{},"die":"d10","group":"sling","range":100,"offrange":80,"reload2":false,"pt":"Cajado-Funda Halfling"},{"name":"Hand Adze","cat":"martial","hands":1,"del":"melee","dtype":"S","tr":["agile","finesse","sweep"],"v":{"thrown":10},"die":"d4","group":"axe","pt":"Enxó de Mão"},{"name":"Hand Crossbow","cat":"simple","hands":1,"del":"crossbow","dtype":"P","tr":[],"v":{},"die":"d6","group":"crossbow","range":60,"offrange":60,"reload2":false,"pt":"Besta de Mão"},{"name":"Hatchet","cat":"martial","hands":1,"del":"melee","dtype":"S","tr":["agile","sweep"],"v":{"thrown":10},"die":"d6","group":"axe","pt":"Machadinha"},{"name":"Heavy Crossbow","cat":"simple","hands":2,"del":"crossbow","dtype":"P","tr":[],"v":{},"die":"d10","group":"crossbow","range":120,"offrange":120,"reload2":true,"pt":"Besta Pesada"},{"name":"Horsechopper","cat":"martial","hands":2,"del":"melee","dtype":"S","tr":["reach","trip"],"v":{"versatile":"P"},"die":"d8","group":"polearm","pt":"Corta-Cavalo"},{"name":"Javelin","cat":"simple","hands":1,"del":"melee","dtype":"P","tr":[],"v":{"thrown":30},"die":"d6","group":"dart","pt":"Azagaia"},{"name":"Kama","cat":"martial","hands":1,"del":"melee","dtype":"S","tr":["agile","trip"],"v":{},"die":"d6","group":"knife","pt":"Kama"},{"name":"Katana","cat":"martial","hands":1,"del":"melee","dtype":"S","tr":["two-hand"],"v":{"deadly":"d8","versatile":"P"},"die":"d6","group":"sword","twohanddie":"d10","pt":"Katana"},{"name":"Katar","cat":"simple","hands":1,"del":"melee","dtype":"P","tr":["agile"],"v":{"deadly":"d6"},"die":"d4","group":"knife","pt":"Katar"},{"name":"Khakkhara","cat":"martial","hands":1,"del":"melee","dtype":"B","tr":["shove","two-hand"],"v":{"versatile":"P"},"die":"d6","group":"club","twohanddie":"d10","pt":"Khakkhara"},{"name":"Khopesh","cat":"martial","hands":1,"del":"melee","dtype":"S","tr":["trip"],"v":{},"die":"d8","group":"sword","pt":"Khopesh"},{"name":"Kukri","cat":"martial","hands":1,"del":"melee","dtype":"S","tr":["agile","finesse","trip"],"v":{},"die":"d6","group":"knife","pt":"Kukri"},{"name":"Lance","cat":"martial","hands":2,"del":"melee","dtype":"P","tr":["jousting","reach"],"v":{"deadly":"d8"},"die":"d8","group":"spear","pt":"Lança de Justa"},{"name":"Light Hammer","cat":"martial","hands":1,"del":"melee","dtype":"B","tr":["agile"],"v":{"thrown":20},"die":"d6","group":"hammer","pt":"Martelo Leve"},{"name":"Light Mace","cat":"simple","hands":1,"del":"melee","dtype":"B","tr":["agile","finesse","shove"],"v":{},"die":"d4","group":"club","pt":"Maça Leve"},{"name":"Light Pick","cat":"martial","hands":1,"del":"melee","dtype":"P","tr":["agile"],"v":{"fatal":"d8"},"die":"d4","group":"pick","pt":"Picareta Leve"},{"name":"Longbow","cat":"martial","hands":1,"del":"bow","dtype":"P","tr":[],"v":{"deadly":"d10"},"die":"d8","group":"bow","range":100,"offrange":100,"reload2":false,"pt":"Arco Longo"},{"name":"Longspear","cat":"simple","hands":2,"del":"melee","dtype":"P","tr":["reach"],"v":{},"die":"d8","group":"spear","pt":"Lança Longa"},{"name":"Longsword","cat":"martial","hands":1,"del":"melee","dtype":"S","tr":[],"v":{"versatile":"P"},"die":"d8","group":"sword","pt":"Espada Longa"},{"name":"Mace","cat":"simple","hands":1,"del":"melee","dtype":"B","tr":["shove"],"v":{},"die":"d6","group":"club","pt":"Maça"},{"name":"Main-Gauche","cat":"martial","hands":1,"del":"melee","dtype":"P","tr":["agile","disarm","finesse","parry"],"v":{"versatile":"S"},"die":"d4","group":"knife","pt":"Main-Gauche"},{"name":"Mambele","cat":"martial","hands":1,"del":"melee","dtype":"S","tr":["disarm"],"v":{"deadly":"d8","thrown":20},"die":"d6","group":"axe","pt":"Mambele"},{"name":"Maul","cat":"martial","hands":2,"del":"melee","dtype":"B","tr":["shove"],"v":{},"die":"d12","group":"hammer","pt":"Marreta"},{"name":"Morningstar","cat":"simple","hands":1,"del":"melee","dtype":"B","tr":[],"v":{"versatile":"P"},"die":"d6","group":"club","pt":"Maça-Estrela"},{"name":"Nunchaku","cat":"martial","hands":1,"del":"melee","dtype":"B","tr":["backswing","disarm","finesse"],"v":{},"die":"d6","group":"club","pt":"Nunchaku"},{"name":"Orc Knuckle Dagger","cat":"martial","hands":1,"del":"melee","dtype":"P","tr":["agile","disarm"],"v":{},"die":"d6","group":"knife","pt":"Adaga de Punho Orc"},{"name":"Orc Necksplitter","cat":"advanced","hands":1,"del":"melee","dtype":"S","tr":["forceful","sweep"],"v":{},"die":"d8","group":"axe","pt":"Racha-Pescoço Orc"},{"name":"Pick","cat":"martial","hands":1,"del":"melee","dtype":"P","tr":[],"v":{"fatal":"d10"},"die":"d6","group":"pick","pt":"Picareta"},{"name":"Ranseur","cat":"martial","hands":2,"del":"melee","dtype":"P","tr":["disarm","reach"],"v":{},"die":"d10","group":"polearm","pt":"Ranseur"},{"name":"Rapier","cat":"martial","hands":1,"del":"melee","dtype":"P","tr":["disarm","finesse"],"v":{"deadly":"d8"},"die":"d6","group":"sword","pt":"Florete"},{"name":"Sai","cat":"martial","hands":1,"del":"melee","dtype":"P","tr":["agile","disarm","finesse"],"v":{"versatile":"B"},"die":"d4","group":"knife","pt":"Sai"},{"name":"Sap","cat":"martial","hands":1,"del":"melee","dtype":"B","tr":["agile","nonlethal"],"v":{},"die":"d6","group":"club","pt":"Cassetete"},{"name":"Sawtooth Saber","cat":"advanced","hands":1,"del":"melee","dtype":"S","tr":["agile","finesse","twin"],"v":{},"die":"d6","group":"sword","pt":"Sabre Serrilhado"},{"name":"Scimitar","cat":"martial","hands":1,"del":"melee","dtype":"S","tr":["forceful","sweep"],"v":{},"die":"d6","group":"sword","pt":"Cimitarra"},{"name":"Scythe","cat":"martial","hands":2,"del":"melee","dtype":"S","tr":["trip"],"v":{"deadly":"d10"},"die":"d10","group":"polearm","pt":"Gadanha"},{"name":"Shortbow","cat":"martial","hands":1,"del":"bow","dtype":"P","tr":[],"v":{"deadly":"d10"},"die":"d6","group":"bow","range":60,"offrange":60,"reload2":false,"pt":"Arco Curto"},{"name":"Shortsword","cat":"martial","hands":1,"del":"melee","dtype":"P","tr":["agile","finesse"],"v":{"versatile":"S"},"die":"d6","group":"sword","pt":"Espada Curta"},{"name":"Shuriken","cat":"martial","hands":1,"del":"melee","dtype":"P","tr":["agile"],"v":{"thrown":20},"die":"d4","group":"dart","pt":"Shuriken"},{"name":"Sickle","cat":"simple","hands":1,"del":"melee","dtype":"S","tr":["agile","finesse","trip"],"v":{},"die":"d4","group":"knife","pt":"Foice"},{"name":"Sling","cat":"simple","hands":1,"del":"sling","dtype":"B","tr":["propulsive"],"v":{},"die":"d6","group":"sling","range":50,"offrange":50,"reload2":false,"pt":"Funda"},{"name":"Spear","cat":"simple","hands":1,"del":"melee","dtype":"P","tr":[],"v":{"thrown":20},"die":"d6","group":"spear","pt":"Lança"},{"name":"Spiked Chain","cat":"martial","hands":2,"del":"melee","dtype":"S","tr":["disarm","finesse","trip"],"v":{},"die":"d8","group":"flail","pt":"Corrente com Cravos"},{"name":"Spiked Gauntlet","cat":"simple","hands":1,"del":"melee","dtype":"P","tr":["agile","free-hand"],"v":{},"die":"d4","group":"brawling","pt":"Manopla com Cravos"},{"name":"Spirit Thresher","cat":"advanced","hands":2,"del":"melee","dtype":"B","tr":["sweep"],"v":{"versatile":"S"},"die":"d12","group":"flail","pt":"Debulhadora de Espíritos"},{"name":"Staff","cat":"simple","hands":1,"del":"melee","dtype":"B","tr":["two-hand"],"v":{},"die":"d4","group":"club","twohanddie":"d8","pt":"Cajado"},{"name":"Starknife","cat":"martial","hands":1,"del":"melee","dtype":"P","tr":["agile","finesse"],"v":{"deadly":"d6","thrown":20,"versatile":"S"},"die":"d4","group":"knife","pt":"Faca-Estrela"},{"name":"Sword Cane","cat":"martial","hands":1,"del":"melee","dtype":"P","tr":["agile","concealable","finesse"],"v":{},"die":"d6","group":"sword","pt":"Bengala-Espada"},{"name":"Temple Sword","cat":"martial","hands":1,"del":"melee","dtype":"S","tr":["trip"],"v":{},"die":"d8","group":"sword","pt":"Espada de Templo"},{"name":"Tengu Gale Blade","cat":"martial","hands":1,"del":"melee","dtype":"S","tr":["agile","disarm","finesse"],"v":{},"die":"d6","group":"sword","pt":"Lâmina do Vendaval Tengu"},{"name":"Thunder Sling","cat":"martial","hands":1,"del":"sling","dtype":"P","tr":["agile","propulsive"],"v":{},"die":"d6","group":"sling","range":50,"offrange":50,"reload2":false,"pt":"Funda Trovejante"},{"name":"Tricky Pick","cat":"advanced","hands":1,"del":"melee","dtype":"B","tr":["backstabber","transforming"],"v":{"fatal":"d10"},"die":"d6","group":"pick","pt":"Picareta Ardilosa"},{"name":"Trident","cat":"martial","hands":1,"del":"melee","dtype":"P","tr":[],"v":{"thrown":20},"die":"d8","group":"spear","pt":"Tridente"},{"name":"Wakizashi","cat":"martial","hands":1,"del":"melee","dtype":"S","tr":["agile","finesse"],"v":{"deadly":"d8","versatile":"P"},"die":"d4","group":"sword","pt":"Wakizashi"},{"name":"War Flail","cat":"martial","hands":2,"del":"melee","dtype":"B","tr":["disarm","sweep","trip"],"v":{},"die":"d10","group":"flail","pt":"Mangual de Guerra"},{"name":"Warhammer","cat":"martial","hands":1,"del":"melee","dtype":"B","tr":["shove"],"v":{},"die":"d8","group":"hammer","pt":"Martelo de Guerra"},{"name":"Whip","cat":"martial","hands":1,"del":"melee","dtype":"S","tr":["disarm","finesse","nonlethal","reach","trip"],"v":{},"die":"d4","group":"flail","pt":"Chicote"},{"name":"Whip Claw","cat":"advanced","hands":2,"del":"melee","dtype":"S","tr":["finesse","hampering","reach"],"v":{},"die":"d6","group":"flail","pt":"Garra-Chicote"}],"common":["agile","attached","backstabber","backswing","brace","capacity","concealable","deadly","disarm","fatal","finesse","forceful","free-hand","jousting","nonlethal","parry","propulsive","razing","reach","recall","shove","sweep","thrown","trip","twin","two-hand","versatile"]}</script>
+<script>
+(() => {
+const DATA = JSON.parse(document.getElementById('wdata').textContent);
+const COMMON = new Set(DATA.common.concat(['unarmed']));
+const $ = id => document.getElementById('w-' + id);
+const MT = ft => { const m = +(ft * 0.3).toFixed(1); return String(m).replace('.', ',') + (m < 2 ? ' metro' : ' metros'); };
+const NRM = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const PN = o => o.pt || o.name;
+const CATN = { simple: 'Simples', martial: 'Marcial', advanced: 'Avançada' };
+const GN = { axe: 'machado', bow: 'arco', brawling: 'briga', club: 'clava', crossbow: 'besta', dart: 'dardo', firearm: 'arma de fogo', flail: 'mangual', hammer: 'martelo',
+  knife: 'faca', pick: 'picareta', polearm: 'haste', shield: 'escudo', sling: 'funda', spear: 'lança', sword: 'espada' };
+const TNM = { repeating: 'repetição', finesse: 'acuidade', 'free-hand': 'mão livre', hampering: 'estorvante', injection: 'injeção', reach: 'alcance', tearing: 'dilacerante',
+  agile: 'ágil', backswing: 'embalo', climbing: 'escalada', disarm: 'desarmar', forceful: 'vigoroso', jousting: 'justa', parry: 'aparar', razing: 'arrasador', recall: 'retorno',
+  shove: 'empurrar', sweep: 'varrer', switching: 'troca rápida', transforming: 'transformável', trip: 'derrubar', twin: 'gêmea', 'two-hand': 'duas mãos',
+  attached: 'acoplado', backstabber: 'apunhalador', brace: 'firmar', concealable: 'ocultável', concussive: 'concussivo', 'double-barrel': 'cano duplo', grapple: 'agarrar',
+  kickback: 'coice', nonlethal: 'não letal', propulsive: 'propulsor', unarmed: 'desarmado', deadly: 'mortal', fatal: 'fatal', thrown: 'arremesso', scatter: 'dispersão',
+  capacity: 'capacidade', versatile: 'versátil', volley: 'saraivada' };
+const TN = t => TNM[t] || t;
+const byTN = (a, b) => TN(a).localeCompare(TN(b), 'pt');
+const DIES = ['d4', 'd6', 'd8', 'd10', 'd12'];
+const CAT = { simple: 3, martial: 5, advanced: 6 };
+const DEL = { melee: 0, bow: -2, crossbow: -2, firearm: -2, launcher: -2, sling: -1 };
+const DELNAME = { melee: 'Corpo a corpo', bow: 'Arco', crossbow: 'Besta', firearm: 'Arma de fogo', launcher: 'Lançador', sling: 'Funda' };
+const RANGES = { bow: [[40, 1], [60, 0], [100, 0]], crossbow: [[60, 1], [120, 0]], firearm: [[30, 1], [60, 0], [150, -1]],
+  launcher: [[20, 1], [30, 0], [60, -1]], sling: [[20, 1], [50, 0], [100, -1]] };
+const COST = { repeating: 4, finesse: 2, 'free-hand': 2, hampering: 2, injection: 2, reach: 2, tearing: 2,
+  agile: 1, backswing: 1, climbing: 1, disarm: 1, forceful: 1, jousting: 1, parry: 1, razing: 1, recall: 1, shove: 1, sweep: 1,
+  switching: 1, transforming: 1, trip: 1, twin: 1, 'two-hand': 1,
+  attached: 0, backstabber: 0, brace: 0, concealable: 0, concussive: 0, 'double-barrel': 0, grapple: 0, kickback: 0, nonlethal: 0, propulsive: 0, unarmed: 0 };
+const VAL = {
+  deadly: [['', 'nenhum', 0], ['d4', 'd4', 0], ['d6', 'd6', 1], ['d8', 'd8', 1], ['d10', 'd10', 1], ['d12', 'd12', 2]],
+  fatal: [['', 'nenhum', 0], ['d8', 'd8', 3], ['d10', 'd10', 3], ['d12', 'd12', 3]],
+  thrown: [['', 'nenhum', 0], ['10', '3 metros', 1], ['20', '6 metros', 1], ['30', '9 metros', 1], ['40', '12 metros', 2]],
+  scatter: [['', 'nenhum', 0], ['5', '1,5 metro', 1], ['10', '3 metros', 2]],
+  capacity: [['', 'nenhum', 0], ['2', '2', 0], ['3', '3', 0], ['4', '4', 0]],
+  versatile: [['', 'nenhum', 0], ['B', 'contundente', 0], ['P', 'perfurante', 0], ['S', 'cortante', 0]],
+};
+const DTN = { B: 'contundente', P: 'perfurante', S: 'cortante' };
+const GROUPS = ['axe', 'bow', 'brawling', 'club', 'crossbow', 'dart', 'firearm', 'flail', 'hammer', 'knife', 'pick', 'polearm', 'sling', 'spear', 'sword'];
+
+let S;
+function blank() {
+  return { name: '', cat: 'simple', hands: 1, del: 'melee', range: null, reload2: false, dtype: 'B', tr: [], v: {}, group: '', official: null };
+}
+
+// ---------- UI scaffolding
+function seg(el, items, cur, onpick) {
+  el.innerHTML = '';
+  for (const [val, label, disabled] of items) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', String(val === cur));
+    if (disabled) b.disabled = true;
+    b.onclick = () => { onpick(val); update(); };
+    el.appendChild(b);
+  }
+}
+for (const k of Object.keys(VAL)) {
+  const sel = $('v-' + k);
+  for (const [v, l, c] of VAL[k]) { const o = document.createElement('option'); o.value = v; o.textContent = v ? `${l} (${c ? '–' + c : '0'})` : l; sel.appendChild(o); }
+  sel.onchange = () => { if (sel.value) S.v[k] = sel.value; else delete S.v[k]; update(); };
+}
+const trEl = $('traits');
+for (const t of Object.keys(COST).sort(byTN)) {
+  const l = document.createElement('label');
+  l.innerHTML = `<input type="checkbox" value="${t}"> <span>${TN(t)}</span><span class="c">${COST[t] ? '–' + COST[t] : '0'}</span>`;
+  l.querySelector('input').onchange = e => {
+    if (e.target.checked) { if (!S.tr.includes(t)) S.tr.push(t); } else S.tr = S.tr.filter(x => x !== t);
+    update();
+  };
+  trEl.appendChild(l);
+}
+$('name').oninput = () => { S.name = $('name').value; render(); };
+$('dtype').onchange = () => { S.dtype = $('dtype').value; update(); };
+$('range').onchange = () => { S.range = +$('range').value; update(); };
+$('reload').onchange = () => { S.reload2 = $('reload').value === '2'; update(); };
+$('group').onchange = () => { S.group = $('group').value; render(); };
+
+// ---------- rules
+function compute() {
+  const lines = []; const warn = []; let pts = 0;
+  const add = (label, n) => { lines.push([label, n]); pts += n; };
+  const ranged = S.del !== 'melee';
+  add(CATN[S.cat], CAT[S.cat]);
+  if (S.hands === 2) add('Duas mãos', 4);
+  if (ranged) {
+    add('Modo ' + DELNAME[S.del].toLowerCase(), DEL[S.del]);
+    const r = RANGES[S.del].find(x => x[0] === S.range) || RANGES[S.del][0];
+    if (r[1]) add(`Distância ${MT(r[0])}`, r[1]);
+    if (S.del === 'bow' && r[0] === 100) add('Saraivada 9 metros', 2);
+    if (S.reload2 && S.del !== 'bow') add('Recarga 2', 1);
+  }
+  for (const k of Object.keys(VAL)) {
+    const v = S.v[k]; if (!v) continue;
+    const row = VAL[k].find(x => x[0] === v); if (!row) continue;
+    if (row[2]) add(`${TN(k)} ${row[1]}`, -row[2]);
+  }
+  for (const t of S.tr) if (COST[t]) add(TN(t), -COST[t]);
+  const left = pts;
+  let idx = Math.max(0, Math.min(4, Math.floor(left / 2)));
+  const die = DIES[idx];
+  if (left < 0) warn.push(`Passou do orçamento em ${-left} ponto${left === -1 ? '' : 's'}. Tire um traço ou mude a empunhadura ou a categoria.`);
+  else if (left > 8) warn.push(`${left - 8} ponto${left - 8 === 1 ? ' é perdido' : 's são perdidos'}: d12 é o maior dado.`);
+  else if (left % 2 === 1 && left < 8) warn.push('Sobrou 1 ponto. Você pode comprar um traço de 1 ponto sem mudar o dado.');
+  if (S.v.fatal && DIES.indexOf(S.v.fatal) <= idx) warn.push('O dado fatal precisa ser maior que o dado de dano.');
+  if (S.v.versatile && S.v.versatile === S.dtype) warn.push('Versátil precisa nomear outro tipo de dano.');
+  return { lines, left, die, idx, warn };
+}
+function groupOK(g, r) {
+  const melee = S.del === 'melee', t = new Set(S.tr), dt = S.dtype, i = r.idx, reach = t.has('reach');
+  switch (g) {
+    case 'axe': return melee && dt === 'S' && !reach;
+    case 'bow': return S.del === 'bow';
+    case 'brawling': return (t.has('unarmed') || t.has('free-hand') || t.has('attached')) && S.hands === 1 && i <= 1;
+    case 'club': return melee && dt === 'B';
+    case 'crossbow': return S.del === 'crossbow';
+    case 'dart': return (!!S.v.thrown || S.del === 'launcher') && (dt === 'P' || dt === 'S');
+    case 'firearm': return S.del === 'firearm';
+    case 'flail': return melee && (t.has('disarm') || t.has('trip') || t.has('backswing'));
+    case 'hammer': return melee && dt === 'B' && i >= 1;
+    case 'knife': return melee && (dt === 'S' || dt === 'P') && S.hands === 1 && (t.has('agile') || t.has('finesse')) && i <= 1;
+    case 'pick': return melee && dt === 'P' && !!S.v.fatal;
+    case 'polearm': return melee && S.hands === 2 && reach;
+    case 'sling': return S.del === 'sling';
+    case 'spear': return dt === 'P' && (melee || !!S.v.thrown);
+    case 'sword': return melee && (dt === 'S' || dt === 'P') && !reach;
+  }
+  return false;
+}
+function bulkOf(r) {
+  const t = new Set(S.tr), i = r.idx;
+  if (S.del === 'bow') return S.range === 100 ? '2' : '1';
+  if (S.del === 'crossbow' || S.del === 'firearm') return S.hands === 2 ? '2' : '1';
+  if (S.del === 'sling' || S.del === 'launcher') return 'L';
+  if (S.hands === 1) return (i === 0 || (i === 1 && (t.has('agile') || t.has('finesse')))) ? 'L' : '1';
+  return i <= 1 ? '1' : '2';
+}
+function priceOf() {
+  let cp = { simple: 50, martial: 100, advanced: 300 }[S.cat];
+  if (S.hands === 2) cp *= 2;
+  if (['bow', 'crossbow', 'firearm'].includes(S.del)) cp += 400;
+  if (S.del === 'sling' || S.del === 'launcher') cp += 100;
+  for (const t of ['capacity', 'double-barrel', 'repeating', 'transforming']) if (S.tr.includes(t) || S.v[t]) cp += 200;
+  return cp % 100 ? `${cp / 10} pp` : `${cp / 100} po`;
+}
+function traitList(r) {
+  const out = [];
+  const all = [...S.tr];
+  for (const k of Object.keys(VAL)) if (S.v[k]) all.push(k);
+  for (const t of all.sort(byTN)) {
+    const v = S.v[t];
+    if (t === 'two-hand') out.push('duas mãos ' + DIES[Math.min(4, r.idx + 2)]);
+    else if (t === 'jousting') out.push('justa ' + DIES[Math.max(0, r.idx - 1)]);
+    else if (t === 'thrown') out.push(`arremesso ${MT(+v)}`);
+    else if (t === 'scatter') out.push(`dispersão ${MT(+v)}`);
+    else if (t === 'versatile') out.push('versátil ' + DTN[v]);
+    else if (v) out.push(`${TN(t)} ${v}`);
+    else out.push(TN(t));
+  }
+  if (S.del === 'bow' && S.range === 100) out.push('saraivada 9 metros');
+  return out;
+}
+
+// ---------- update + render
+function update() {
+  // enforce consistency
+  if (S.del === 'bow') { S.hands = 1; S.reload2 = false; }
+  if (S.del !== 'melee') {
+    delete S.v.thrown;
+    if (!RANGES[S.del].some(x => x[0] === S.range)) S.range = (RANGES[S.del].find(x => x[1] === 0) || RANGES[S.del][0])[0];
+  } else { S.range = null; S.reload2 = false; }
+  if (S.hands === 2) S.tr = S.tr.filter(t => t !== 'two-hand');
+  render();
+}
+let lastText = '';
+function render() {
+  seg($('cat'), [['simple', 'Simples'], ['martial', 'Marcial'], ['advanced', 'Avançada']], S.cat, v => S.cat = v);
+  seg($('hands'), [[1, 'Uma mão'], [2, 'Duas mãos (+4)', S.del === 'bow' || S.tr.includes('two-hand')]], S.hands, v => S.hands = v);
+  seg($('del'), Object.keys(DEL).map(k => [k, DELNAME[k] + (DEL[k] ? ` (${DEL[k]})`.replace('-', '–') : '')]), S.del, v => S.del = v);
+  $('name').value = S.name; $('dtype').value = S.dtype;
+  const ranged = S.del !== 'melee';
+  $('rangeRow').style.display = ranged ? '' : 'none';
+  if (ranged) {
+    const rs = $('range'); rs.innerHTML = '';
+    for (const [r, c] of RANGES[S.del]) {
+      const o = document.createElement('option'); o.value = r;
+      o.textContent = MT(r) + (S.del === 'bow' && r === 100 ? ' com saraivada 9 metros (+2)' : c ? ` (${c > 0 ? '+' : '–'}${Math.abs(c)})` : ' (0)');
+      rs.appendChild(o);
+    }
+    rs.value = S.range;
+    const rl = $('reload'); rl.innerHTML = '';
+    const opts = S.del === 'bow' ? [['0', '0']] : [['1', '1'], ['2', '2 (+1)']];
+    for (const [v, l] of opts) { const o = document.createElement('option'); o.value = v; o.textContent = l; rl.appendChild(o); }
+    rl.value = S.del === 'bow' ? '0' : S.reload2 ? '2' : '1';
+    rl.disabled = S.del === 'bow';
+  }
+  $('delHint').textContent = S.del === 'bow' ? 'Um arco é sempre construído com uma mão, mesmo que você precise das duas mãos para atirar com ele.'
+    : ranged ? 'Um incremento de distância menor dá um ponto; um maior custa um ponto.' : 'Uma arma corpo a corpo com o traço arremesso usa o valor do traço como incremento de distância.';
+  for (const k of Object.keys(VAL)) {
+    const sel = $('v-' + k); sel.value = S.v[k] || '';
+    sel.disabled = k === 'thrown' && ranged;
+  }
+  for (const l of trEl.children) {
+    const inp = l.querySelector('input'), t = inp.value;
+    inp.checked = S.tr.includes(t);
+    const dis = t === 'two-hand' && S.hands === 2;
+    inp.disabled = dis; l.classList.toggle('dis', dis);
+  }
+  const r = compute();
+  // groups
+  const gs = $('group'); gs.innerHTML = '';
+  const ok = GROUPS.filter(g => groupOK(g, r));
+  if (!ok.includes(S.group)) S.group = ok[0] || '';
+  for (const g of GROUPS) {
+    const o = document.createElement('option'); o.value = g; o.textContent = GN[g][0].toUpperCase() + GN[g].slice(1) + (ok.includes(g) ? '' : ' (requisitos não cumpridos)');
+    o.disabled = !ok.includes(g); gs.appendChild(o);
+  }
+  if (!ok.length) { const o = document.createElement('option'); o.value = ''; o.textContent = 'Nenhum grupo serve'; gs.prepend(o); }
+  gs.value = S.group;
+  $('groupHint').textContent = ok.length ? `Grupos que esta arma pode ter: ${ok.map(g => GN[g]).join(', ')}. Você ganha o efeito de especialização crítica do grupo.` : 'Nenhum grupo serve para estas partes. Mude o tipo de dano, os traços ou o modo de ataque.';
+
+  // output
+  $('oDie').textContent = r.left < 0 ? '—' : r.die;
+  $('oPts').textContent = `${r.left} ponto${Math.abs(r.left) === 1 ? '' : 's'} sobrando`;
+  const msgs = r.warn.map(w => `<div class="msg warn">${w}</div>`);
+  if (S.official) {
+    const o = S.official;
+    msgs.push(o.die === r.die ? `<div class="msg ok">Bate com a arma oficial ${PN(o)}: ${o.die}.</div>`
+      : `<div class="msg warn">A arma oficial ${PN(o)} tem ${o.die}; esta construção dá ${r.die}. A arma oficial mantém seu ${o.die}.</div>`);
+    if (o.group && !ok.includes(o.group)) msgs.push(`<div class="msg warn">A arma oficial ${PN(o)} é do grupo ${GN[o.group] || o.group}. Uma arma construída só tem um grupo quando cumpre os requisitos dele.</div>`);
+    if (o.offrange && o.offrange !== S.range) msgs.push(`<div class="msg warn">O incremento de distância oficial é ${MT(o.offrange)}; o criador usa o mais próximo que oferece.</div>`);
+  }
+  $('oMsgs').innerHTML = msgs.join('');
+  const nm = S.name || 'Arma sem nome';
+  $('oName').textContent = nm;
+  const uncommon = S.tr.concat(Object.keys(S.v)).some(t => !COMMON.has(t));
+  $('oKind').textContent = 'Arma 0';
+  const tl = traitList(r);
+  $('oTags').innerHTML = (uncommon ? '<span class="r">incomum</span>' : '') + tl.map(t => `<span>${t}</span>`).join('');
+  const hands = S.del === 'bow' ? '1+' : String(S.hands);
+  const kind = `Arma ${CATN[S.cat].toLowerCase()} ${ranged ? 'à distância' : 'corpo a corpo'}`;
+  const dmg = `1${r.left < 0 ? '?' : r.die} ${DTN[S.dtype]}`;
+  $('oDmg').innerHTML = `<b>${kind}</b>; <b>Dano</b> ${dmg}${S.tr.includes('two-hand') ? ` (1${DIES[Math.min(4, r.idx + 2)]} com duas mãos)` : ''}`;
+  const rangeTxt = ranged ? `<b>Distância</b> ${MT(S.range)}; <b>Recarga</b> ${S.del === 'bow' ? 0 : S.reload2 ? 2 : 1}` : S.v.thrown ? `<b>Distância</b> ${MT(+S.v.thrown)} (arremesso)` : '';
+  $('oRange').innerHTML = rangeTxt; $('oRange').style.display = rangeTxt ? '' : 'none';
+  const bulk = bulkOf(r), price = priceOf();
+  $('oStats').innerHTML = `<b>Mãos</b> ${hands}; <b>Volume</b> ${bulk}; <b>Preço</b> ${price}`;
+  $('oGroup').innerHTML = `<b>Grupo</b> ${GN[S.group] || '—'}`;
+  $('oLines').innerHTML = r.lines.map(([l, n]) => `<div><span>${l}</span><span>${n > 0 ? '+' : n < 0 ? '–' : ''}${Math.abs(n)}</span></div>`).join('')
+    + `<div class="tot"><span>Pontos sobrando → dado</span><span>${r.left} → ${r.left < 0 ? '—' : r.die}</span></div>`;
+  lastText = [nm, `${kind}; Dano ${dmg}`, tl.length ? `Traços ${tl.join(', ')}` : '', ranged ? `Distância ${MT(S.range)}; Recarga ${S.del === 'bow' ? 0 : S.reload2 ? 2 : 1}` : S.v.thrown ? `Distância ${MT(+S.v.thrown)} (arremesso)` : '',
+    `Mãos ${hands}; Volume ${bulk}; Preço ${price}; Grupo ${GN[S.group] || '—'}${uncommon ? '; Incomum' : ''}`,
+    'Construção: ' + r.lines.map(([l, n]) => `${l} ${n > 0 ? '+' : n < 0 ? '–' : ''}${Math.abs(n)}`).join(', ') + ` = ${r.left} pontos`].filter(Boolean).join('\n');
+  EQ.changed('w', S);
+}
+
+// ---------- official weapons
+const offIn = $('offIn'), offList = $('offList');
+function loadOfficial(w) { EQ.detach('w');
+  S = { name: PN(w), cat: w.cat, hands: w.del === 'bow' ? 1 : w.hands, del: w.del, range: w.range || null, reload2: !!w.reload2, dtype: w.dtype,
+    tr: [...w.tr], v: { ...w.v }, group: w.group, official: w };
+  if (S.v.thrown) S.v.thrown = String(S.v.thrown);
+  if (S.v.versatile === S.dtype) delete S.v.versatile;
+  offIn.value = ''; offList.hidden = true; update();
+}
+offIn.oninput = () => {
+  const q = offIn.value.trim().toLowerCase();
+  if (!q) { offList.hidden = true; return; }
+  const hits = DATA.weapons.filter(w => NRM(PN(w) + ' ' + w.name).includes(NRM(q))).slice(0, 12);
+  offList.innerHTML = hits.map((w, i) => `<li><button type="button" data-i="${DATA.weapons.indexOf(w)}">${PN(w)}<small>${CATN[w.cat].toLowerCase()}, ${w.die}</small></button></li>`).join('') || '<li><small>Nenhuma arma oficial com esse nome.</small></li>';
+  offList.hidden = false;
+};
+offList.onclick = e => { const b = e.target.closest('button'); if (b) loadOfficial(DATA.weapons[+b.dataset.i]); };
+document.addEventListener('click', e => { if (!e.target.closest('.sugg')) offList.hidden = true; });
+$('newBtn').onclick = () => { EQ.reset('w'); S = blank(); update(); };
+$('copyBtn').onclick = () => navigator.clipboard && navigator.clipboard.writeText(EQ.text('w')).then(() => { $('copyBtn').textContent = 'Copiado'; setTimeout(() => $('copyBtn').textContent = 'Copiar como texto', 1500); });
+$('linkBtn').onclick = () => navigator.clipboard && navigator.clipboard.writeText(location.href).then(() => { $('linkBtn').textContent = 'Copiado'; setTimeout(() => $('linkBtn').textContent = 'Copiar link', 1500); });
+
+// ---------- start
+S = blank();
+try {
+  const h = EQ.initial('w');
+  if (h) {
+    const off = h.official ? DATA.weapons.find(w => w.name === h.official) : null;
+    S = { ...blank(), ...h, official: off || null };
+  }
+} catch (e) { S = blank(); }
+update();
+EQ.reg('w', {
+  load(h) { const off = h && h.official ? DATA.weapons.find(x => x.name === h.official) : null; S = { ...blank(), ...(h || {}), official: off || null }; update(); },
+  info() { const p = priceOf(); return { name: S.name || 'Arma sem nome', level: 0, cp: Math.round(parseFloat(p) * (p.endsWith('pp') ? 10 : 100)), text: lastText }; }
+});
+})();
+</script>
+<script id="adata" type="application/json">{"armors":[{"name":"Leaf Weave","book":"Treasure Vault","cat":"light","ac":1,"dex":4,"str":0,"check":-1,"speed":0,"bulk":1,"traits":["laminar"],"price":4.0,"level":0,"rarity":"common","pt":"Trama de Folhas"},{"name":"Leather Armor","book":"Player Core","cat":"light","ac":1,"dex":4,"str":0,"check":-1,"speed":0,"bulk":1,"traits":[],"price":2.0,"level":0,"rarity":"common","pt":"Armadura de Couro"},{"name":"Leather Lamellar","book":"Treasure Vault","cat":"light","ac":1,"dex":4,"str":0,"check":-1,"speed":0,"bulk":1,"traits":["laminar"],"price":3.0,"level":0,"rarity":"common","pt":"Lamelar de Couro"},{"name":"Padded Armor","book":"Player Core","cat":"light","ac":1,"dex":3,"str":0,"check":0,"speed":0,"bulk":0.1,"traits":["comfort"],"price":0.2,"level":0,"rarity":"common","pt":"Armadura Acolchoada"},{"name":"Rattan Armor","book":"War of Immortals","cat":"light","ac":1,"dex":4,"str":0,"check":-1,"speed":0,"bulk":1,"traits":["aquadynamic"],"price":2.0,"level":0,"rarity":"common","pt":"Armadura de Vime"},{"name":"Chain Shirt","book":"Player Core","cat":"light","ac":2,"dex":3,"str":1,"check":-1,"speed":0,"bulk":1,"traits":["flexible","noisy"],"price":5.0,"level":0,"rarity":"common","pt":"Camisa de Cota de Malha"},{"name":"Kilted Breastplate","book":"War of Immortals","cat":"light","ac":2,"dex":3,"str":1,"check":-1,"speed":0,"bulk":1,"traits":["flexible"],"price":3.0,"level":0,"rarity":"common","pt":"Peitoral com Saiote"},{"name":"Quilted Armor","book":"Treasure Vault","cat":"light","ac":2,"dex":2,"str":1,"check":-1,"speed":0,"bulk":1,"traits":["comfort"],"price":3.0,"level":0,"rarity":"common","pt":"Armadura Pespontada"},{"name":"Sankeit","book":"War of Immortals","cat":"light","ac":2,"dex":3,"str":1,"check":-1,"speed":0,"bulk":1,"traits":["laminar"],"price":5.0,"level":0,"rarity":"common","pt":"Sankeit"},{"name":"Studded Leather Armor","book":"Player Core","cat":"light","ac":2,"dex":3,"str":1,"check":-1,"speed":0,"bulk":1,"traits":[],"price":3.0,"level":0,"rarity":"common","pt":"Armadura de Couro Batido"},{"name":"Hide Armor","book":"Player Core","cat":"medium","ac":3,"dex":2,"str":2,"check":-2,"speed":-5,"bulk":2,"traits":[],"price":2.0,"level":0,"rarity":"common","pt":"Armadura de Peles"},{"name":"Niyaháat","book":"Treasure Vault","cat":"medium","ac":3,"dex":2,"str":2,"check":-2,"speed":-5,"bulk":2,"traits":["laminar"],"price":5.0,"level":0,"rarity":"common","pt":"Niyaháat"},{"name":"Scale Mail","book":"Player Core","cat":"medium","ac":3,"dex":2,"str":2,"check":-2,"speed":-5,"bulk":2,"traits":[],"price":4.0,"level":0,"rarity":"common","pt":"Cota de Escamas"},{"name":"Wooden Breastplate","book":"Treasure Vault","cat":"medium","ac":3,"dex":2,"str":2,"check":-2,"speed":-5,"bulk":2,"traits":[],"price":6.0,"level":0,"rarity":"common","pt":"Peitoral de Madeira"},{"name":"Breastplate","book":"Player Core","cat":"medium","ac":4,"dex":1,"str":3,"check":-2,"speed":-5,"bulk":2,"traits":[],"price":8.0,"level":0,"rarity":"common","pt":"Peitoral"},{"name":"Chain Mail","book":"Player Core","cat":"medium","ac":4,"dex":1,"str":3,"check":-2,"speed":-5,"bulk":2,"traits":["flexible","noisy"],"price":6.0,"level":0,"rarity":"common","pt":"Cota de Malha"},{"name":"Lamellar Breastplate","book":"Treasure Vault","cat":"medium","ac":4,"dex":1,"str":3,"check":-2,"speed":-5,"bulk":2,"traits":["hindering","laminar"],"price":7.0,"level":0,"rarity":"common","pt":"Peitoral Lamelar"},{"name":"Lattice Armor","book":"War of Immortals","cat":"medium","ac":4,"dex":1,"str":3,"check":-2,"speed":-5,"bulk":2,"traits":[],"price":6.0,"level":0,"rarity":"common","pt":"Armadura de Treliça"},{"name":"Half Plate","book":"Player Core","cat":"heavy","ac":5,"dex":1,"str":3,"check":-3,"speed":-10,"bulk":3,"traits":[],"price":18.0,"level":1,"rarity":"common","pt":"Meia-Armadura"},{"name":"Splint Mail","book":"Player Core","cat":"heavy","ac":5,"dex":1,"str":3,"check":-3,"speed":-10,"bulk":3,"traits":[],"price":13.0,"level":1,"rarity":"common","pt":"Cota de Talas"},{"name":"Bastion Plate","book":"Treasure Vault","cat":"heavy","ac":6,"dex":0,"str":4,"check":-3,"speed":-10,"bulk":5,"traits":["bulwark","entrench-melee","hindering"],"price":33.0,"level":2,"rarity":"common","pt":"Armadura de Baluarte"},{"name":"Fortress Plate","book":"Treasure Vault","cat":"heavy","ac":6,"dex":0,"str":4,"check":-3,"speed":-10,"bulk":5,"traits":["bulwark","entrench-ranged","ponderous"],"price":32.0,"level":2,"rarity":"common","pt":"Armadura Fortaleza"},{"name":"Full Plate","book":"Player Core","cat":"heavy","ac":6,"dex":0,"str":4,"check":-3,"speed":-10,"bulk":4,"traits":["bulwark"],"price":30.0,"level":2,"rarity":"common","pt":"Armadura de Placas Completa"},{"name":"O-Yoroi","book":"Treasure Vault","cat":"heavy","ac":6,"dex":0,"str":4,"check":-3,"speed":-10,"bulk":5,"traits":["bulwark","laminar"],"price":35.0,"level":2,"rarity":"common","pt":"O-Yoroi"}],"common":["adjusted","aquadynamic","bulwark","comfort","entrench-melee","entrench-ranged","flexible","hindering","laminar","noisy","ponderous"]}</script>
+<script>
+(() => {
+const DATA = JSON.parse(document.getElementById('adata').textContent);
+const $ = id => document.getElementById('a-' + id);
+const NRM = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const PN = o => o.pt || o.name;
+const CATN = { light: 'leve', medium: 'média', heavy: 'pesada' };
+const BOOK = { 'Player Core': 'Livro Básico do Jogador' };
+const CAT = {
+  light: { bud: 10, max: 2, min: 3, check: -1, speed: 0, bulk: 1 },
+  medium: { bud: 10, max: 4, min: 1, check: -2, speed: -5, bulk: 2 },
+  heavy: { bud: 12, max: 6, min: 0, check: -3, speed: -10, bulk: 3 },
+};
+const DRAW = ['noisy', 'hindering', 'ponderous', 'bulk'];
+const DRAWNAME = { noisy: 'ruidosa', hindering: 'atravancante', ponderous: 'ponderosa', bulk: '+1 de Volume' };
+const TRAITS = ['aquadynamic', 'bulwark', 'comfort', 'entrench-melee', 'entrench-ranged', 'flexible', 'laminar', 'lightweight'];
+const TNM = { aquadynamic: 'aquadinâmica', bulwark: 'baluarte', comfort: 'conforto', 'entrench-melee': 'entrincheirar corpo a corpo', 'entrench-ranged': 'entrincheirar à distância', flexible: 'flexível', laminar: 'laminar', lightweight: 'leveza' };
+const TNAME = t => TNM[t] || t.replace('-', ' ');
+const STR = { 1: 0, 2: 1, 3: 2, 4: 3, 5: 3, 6: 4 };
+const PRICE = { 1: 2, 2: 3, 3: 4, 4: 7, 5: 15, 6: 30 };
+const LEVEL = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 1, 6: 2 };
+const sgn = n => (n < 0 ? '–' : '+') + Math.abs(n);
+
+function cost(t, cat) {
+  if (t === 'comfort' || t === 'flexible' || t === 'lightweight') return 1;
+  if (t === 'entrench-melee' || t === 'entrench-ranged') return 2;
+  if (t === 'laminar') return cat === 'heavy' ? 1 : 0;
+  return 0;
+}
+function allowed(t) {
+  if (t === 'lightweight') return S.cat === 'light';
+  if (t === 'bulwark') return S.cat === 'heavy' && S.dex === 0;
+  return true;
+}
+
+let S;
+function blank() { return { name: '', cat: 'light', draw: [], tr: [], ac: 1, dex: 4, dexManual: false, official: null }; }
+
+function seg(el, items, cur, onpick) {
+  el.innerHTML = '';
+  for (const [val, label, disabled] of items) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', String(val === cur));
+    if (disabled) b.disabled = true;
+    b.onclick = () => { onpick(val); update(); };
+    el.appendChild(b);
+  }
+}
+function boxes(el, list, name, costOf, key) {
+  for (const t of list) {
+    const l = document.createElement('label');
+    l.innerHTML = `<input type="checkbox" value="${t}"> <span>${name(t)}</span><span class="c"></span>`;
+    l.querySelector('input').onchange = e => {
+      if (e.target.checked) { if (!S[key].includes(t)) S[key].push(t); } else S[key] = S[key].filter(x => x !== t);
+      update();
+    };
+    el.appendChild(l);
+  }
+}
+boxes($('draw'), DRAW, t => DRAWNAME[t], null, 'draw');
+boxes($('traits'), TRAITS, TNAME, null, 'tr');
+$('name').oninput = () => { S.name = $('name').value; render(); };
+
+function compute() {
+  const C = CAT[S.cat], lines = [], warn = [];
+  let pts = 0;
+  const add = (l, n) => { lines.push([l, n]); pts += n; };
+  add('Orçamento de armadura ' + CATN[S.cat], C.bud);
+  for (const d of S.draw) add(DRAWNAME[d], 1);
+  let bought = 0;
+  for (const t of S.tr) { const c = cost(t, S.cat); if (c) { add(TNAME(t), -c); bought += c; } }
+  add(`Bônus de CA ${sgn(S.ac)}`, -2 * S.ac);
+  if (S.dex) add(`Limite de Des ${sgn(S.dex)}`, -2 * S.dex);
+  const left = pts;
+  if (left < 0) warn.push(`Passou do orçamento em ${-left} ponto${left === -1 ? '' : 's'}. Abaixe o bônus de CA ou o limite de Destreza, tire um traço ou pegue uma desvantagem.`);
+  else if (left === 1) warn.push('1 ponto é perdido. Um traço de 1 ponto o usaria.');
+  else if (left >= 2) warn.push(`Sobraram ${left} pontos. Cada +1 no bônus de CA ou no limite de Destreza custa 2.`);
+  if (S.dex < C.min) warn.push(`Armadura ${CATN[S.cat]} precisa de limite de Destreza de pelo menos ${sgn(C.min)}.`);
+  const lw = S.tr.includes('lightweight');
+  const check = lw ? 0 : C.check;
+  const speed = C.speed + (S.draw.includes('hindering') ? -5 : 0);
+  let bulk = C.bulk + (S.cat === 'heavy' && S.ac === 6 ? 1 : 0) + (S.draw.includes('bulk') ? 1 : 0);
+  let bulkTxt = lw ? (S.draw.includes('bulk') ? '1' : 'L') : String(bulk);
+  const price = PRICE[S.ac] + bought;
+  return { lines, left, warn, str: STR[S.ac], check, speed, bulk: bulkTxt, price, level: LEVEL[S.ac], bought };
+}
+
+function update() {
+  const C = CAT[S.cat];
+  S.ac = Math.max(1, Math.min(C.max, S.ac));
+  if (S.dex < C.min) S.dex = C.min;
+  S.tr = S.tr.filter(allowed);
+  if (!S.dexManual) fitDex();
+  render();
+}
+function fitDex() {
+  const C = CAT[S.cat];
+  for (let i = 0; i < 3; i++) {
+    const r = compute();
+    S.dex = Math.max(C.min, S.dex + Math.floor(r.left / 2));
+    S.tr = S.tr.filter(allowed);
+  }
+}
+let lastText = '';
+function render() {
+  const C = CAT[S.cat];
+  seg($('cat'), [['light', 'Leve'], ['medium', 'Média'], ['heavy', 'Pesada']], S.cat, v => { if (v !== S.cat) { S.cat = v; S.official = null; S.dexManual = false; } });
+  $('catHint').textContent = `Orçamento de ${C.bud} pontos. Bônus de CA de +1 a ${sgn(C.max)}, limite de Destreza ${sgn(C.min)} ou mais, penalidade de teste ${sgn(C.check)}, penalidade de Velocidade ${C.speed ? (C.speed === -5 ? '–1,5 metro' : '–3 metros') : 'nenhuma'}, Volume ${C.bulk}${S.cat === 'heavy' ? ' (4 com +6)' : ''}.`;
+  $('name').value = S.name;
+  for (const l of $('draw').children) { const i = l.querySelector('input'); i.checked = S.draw.includes(i.value); l.querySelector('.c').textContent = '+1'; }
+  for (const l of $('traits').children) {
+    const i = l.querySelector('input'), t = i.value, ok = allowed(t), c = cost(t, S.cat);
+    i.checked = S.tr.includes(t); i.disabled = !ok; l.classList.toggle('dis', !ok);
+    l.querySelector('.c').textContent = c ? '–' + c : '0';
+  }
+  const acs = []; for (let a = 1; a <= C.max; a++) acs.push([a, sgn(a)]);
+  seg($('ac'), acs, S.ac, v => S.ac = v);
+  const dx = []; for (let d = C.min; d <= C.min + 5; d++) dx.push([d, sgn(d)]);
+  if (S.dex > C.min + 5) dx.push([S.dex, sgn(S.dex)]);
+  seg($('dex'), dx, S.dex, v => { S.dex = v; S.dexManual = true; });
+
+  const r = compute();
+  $('oAC').textContent = sgn(S.ac);
+  $('oPts').textContent = `bônus de CA · ${r.left} ponto${Math.abs(r.left) === 1 ? '' : 's'} sobrando`;
+  const msgs = r.warn.map(w => `<div class="msg warn">${w}</div>`);
+  if (S.official) {
+    const o = S.official, diff = [];
+    if (o.cat !== S.cat) diff.push(`categoria ${CATN[o.cat]}`);
+    if (o.ac !== S.ac) diff.push(`bônus de CA ${sgn(o.ac)}`);
+    if (o.dex !== S.dex) diff.push(`limite de Destreza ${sgn(o.dex)}`);
+    if (o.str !== r.str) diff.push(`Força ${sgn(o.str)}`);
+    if (o.check !== r.check) diff.push(`penalidade de teste ${o.check ? sgn(o.check) : '0'}`);
+    const ob = o.bulk < 1 ? 'L' : String(o.bulk);
+    if (ob !== r.bulk) diff.push(`Volume ${ob}`);
+    const op = o.price < 1 ? `${Math.round(o.price * 10)} pp` : `${o.price} po`;
+    msgs.push(!diff.length && (r.left === 0 || r.left === 1) ? `<div class="msg ok">Bate com a armadura oficial ${PN(o)} (${BOOK[o.book] || o.book}). O Preço oficial dela é ${op}.</div>`
+      : `<div class="msg warn">A armadura oficial ${PN(o)} tem ${diff.join(', ') || 'as mesmas estatísticas'}${r.left < 0 || r.left > 1 ? ', e esta construção não gasta os pontos exatamente' : ''}. A armadura oficial mantém suas estatísticas.</div>`);
+  }
+  $('oMsgs').innerHTML = msgs.join('');
+  const nm = S.name || 'Armadura sem nome';
+  $('oName').textContent = nm;
+  $('oKind').textContent = 'Item ' + r.level;
+  const tl = [...S.tr.filter(t => t !== 'lightweight').map(TNAME), ...S.draw.filter(d => d !== 'bulk').map(d => DRAWNAME[d])].sort((a, b) => a.localeCompare(b, 'pt'));
+  $('oTags').innerHTML = tl.map(t => `<span>${t}</span>`).join('');
+  const kind = `Armadura ${CATN[S.cat]}`;
+  const spd = r.speed ? `–${String(+(-r.speed * 0.3).toFixed(1)).replace('.', ',')} metro${-r.speed > 5 ? 's' : ''}` : '—';
+  $('oL1').innerHTML = `<b>${kind}</b>; <b>Bônus de CA</b> ${sgn(S.ac)}; <b>Limite de Des</b> ${sgn(S.dex)}`;
+  $('oL2').innerHTML = `<b>Força</b> ${sgn(r.str)}; <b>Penalidade de Teste</b> ${r.check ? sgn(r.check) : '—'}; <b>Penalidade de Velocidade</b> ${spd}`;
+  $('oL3').innerHTML = `<b>Volume</b> ${r.bulk}; <b>Preço</b> ${r.price} po`;
+  $('oLines').innerHTML = r.lines.map(([l, n]) => `<div><span>${l}</span><span>${n > 0 ? '+' : n < 0 ? '–' : ''}${Math.abs(n)}</span></div>`).join('')
+    + `<div class="tot"><span>Pontos sobrando</span><span>${r.left}</span></div>`;
+  lastText = [nm + ` (item ${r.level})`, `${kind}; Bônus de CA ${sgn(S.ac)}; Limite de Des ${sgn(S.dex)}`, tl.length ? `Traços ${tl.join(', ')}` : '',
+    `Força ${sgn(r.str)}; Penalidade de Teste ${r.check ? sgn(r.check) : '—'}; Penalidade de Velocidade ${spd}`, `Volume ${r.bulk}; Preço ${r.price} po`,
+    'Construção: ' + r.lines.map(([l, n]) => `${l} ${n > 0 ? '+' : n < 0 ? '–' : ''}${Math.abs(n)}`).join(', ') + ` = ${r.left} pontos sobrando`].filter(Boolean).join('\n');
+  EQ.changed('a', S);
+}
+
+$('fillBtn').onclick = () => { S.dexManual = false; update(); };
+
+const offIn = $('offIn'), offList = $('offList');
+function loadOfficial(a) { EQ.detach('a');
+  const C = CAT[a.cat];
+  const draw = a.traits.filter(t => ['noisy', 'hindering', 'ponderous'].includes(t));
+  const base = C.bulk + (a.cat === 'heavy' && a.ac === 6 ? 1 : 0);
+  const lw = a.cat === 'light' && a.bulk < 1 && a.check === 0;
+  if (!lw && a.bulk > base) draw.push('bulk');
+  const tr = a.traits.filter(t => TRAITS.includes(t));
+  if (lw) tr.push('lightweight');
+  S = { name: PN(a), cat: a.cat, draw, tr, ac: a.ac, dex: a.dex, dexManual: true, official: a };
+  offIn.value = ''; offList.hidden = true; update();
+}
+offIn.oninput = () => {
+  const q = offIn.value.trim().toLowerCase();
+  if (!q) { offList.hidden = true; return; }
+  const hits = DATA.armors.filter(a => NRM(PN(a) + ' ' + a.name).includes(NRM(q))).slice(0, 12);
+  offList.innerHTML = hits.map(a => `<li><button type="button" data-i="${DATA.armors.indexOf(a)}">${PN(a)}<small>${CATN[a.cat]}, ${sgn(a.ac)}</small></button></li>`).join('') || '<li><small>Nenhuma armadura oficial com esse nome.</small></li>';
+  offList.hidden = false;
+};
+offList.onclick = e => { const b = e.target.closest('button'); if (b) loadOfficial(DATA.armors[+b.dataset.i]); };
+document.addEventListener('click', e => { if (!e.target.closest('.sugg')) offList.hidden = true; });
+$('newBtn').onclick = () => { EQ.reset('a'); S = blank(); update(); };
+$('copyBtn').onclick = () => navigator.clipboard && navigator.clipboard.writeText(EQ.text('a')).then(() => { $('copyBtn').textContent = 'Copiado'; setTimeout(() => $('copyBtn').textContent = 'Copiar como texto', 1500); });
+$('linkBtn').onclick = () => navigator.clipboard && navigator.clipboard.writeText(location.href).then(() => { $('linkBtn').textContent = 'Copiado'; setTimeout(() => $('linkBtn').textContent = 'Copiar link', 1500); });
+
+S = blank();
+try {
+  const h = EQ.initial('a');
+  if (h) {
+    const off = h.official ? DATA.armors.find(a => a.name === h.official) : null;
+    S = { ...blank(), ...h, official: off || null };
+  }
+} catch (e) { S = blank(); }
+update();
+EQ.reg('a', {
+  load(h) { const off = h && h.official ? DATA.armors.find(x => x.name === h.official) : null; S = { ...blank(), ...(h || {}), official: off || null }; update(); },
+  info() { const r = compute(); return { name: S.name || 'Armadura sem nome', level: r.level, cp: Math.round(r.price * 100), text: lastText }; }
+});
+})();
+</script>
+<script id="sdata" type="application/json">{"shields":[{"name":"Buckler","book":"Player Core","ac":1,"hard":3,"hp":6,"bulk":"L","speed":0,"price":1,"level":0,"build":{"ac":1,"hard":3,"hpx":0,"tr":["buckler"],"defl":"bludgeoning","bulkp":0,"spd":0},"pt":"Broquel"},{"name":"Wooden Shield","book":"Player Core","ac":2,"hard":3,"hp":12,"bulk":"1","speed":0,"price":1,"level":0,"build":{"ac":2,"hard":3,"hpx":0,"tr":[],"defl":"bludgeoning","bulkp":0,"spd":0},"pt":"Escudo de Madeira"},{"name":"Steel Shield","book":"Player Core","ac":2,"hard":5,"hp":20,"bulk":"1","speed":0,"price":2,"level":0,"build":{"ac":2,"hard":5,"hpx":0,"tr":[],"defl":"bludgeoning","bulkp":0,"spd":0},"pt":"Escudo de Aço"},{"name":"Tower Shield","book":"Player Core","ac":2,"hard":5,"hp":20,"bulk":"4","speed":-5,"price":10,"level":0,"build":{"ac":2,"hard":5,"hpx":0,"tr":["cover"],"defl":"bludgeoning","bulkp":3,"spd":1},"pt":"Escudo de Torre"},{"name":"Gauntlet Buckler","book":"Treasure Vault","ac":1,"hard":3,"hp":6,"bulk":"1","speed":0,"price":5,"level":0,"build":{"ac":1,"hard":3,"hpx":0,"tr":["foldaway"],"defl":"bludgeoning","bulkp":0,"spd":0},"pt":"Broquel de Manopla"},{"name":"Dart Shield","book":"Treasure Vault","ac":1,"hard":3,"hp":12,"bulk":"1","speed":0,"price":8,"level":0,"build":{"ac":1,"hard":3,"hpx":0,"tr":["launching"],"defl":"bludgeoning","bulkp":0,"spd":0},"pt":"Escudo de Dardos"},{"name":"Caster's Targe","book":"Treasure Vault","ac":1,"hard":3,"hp":12,"bulk":"1","speed":0,"price":2,"level":0,"build":{"ac":1,"hard":3,"hpx":0,"tr":["inscribed"],"defl":"bludgeoning","bulkp":0,"spd":0},"pt":"Tarja do Conjurador"},{"name":"Klar","book":"Treasure Vault","ac":1,"hard":3,"hp":10,"bulk":"1","speed":0,"price":3,"level":0,"build":{"ac":1,"hard":3,"hpx":0,"tr":["integrated"],"defl":"bludgeoning","bulkp":0,"spd":0},"pt":"Klar"},{"name":"Razor Disc","book":"Treasure Vault","ac":1,"hard":4,"hp":16,"bulk":"1","speed":0,"price":5,"level":0,"build":{"ac":1,"hard":4,"hpx":0,"tr":["integrated","throw20"],"defl":"bludgeoning","bulkp":0,"spd":0},"pt":"Disco Navalha"},{"name":"Heavy Rondache","book":"Treasure Vault","ac":1,"hard":5,"hp":24,"bulk":"1","speed":0,"price":4,"level":0,"build":{"ac":1,"hard":5,"hpx":1,"tr":[],"defl":"bludgeoning","bulkp":0,"spd":0},"pt":"Rondache Pesado"},{"name":"Hide Shield","book":"Treasure Vault","ac":2,"hard":4,"hp":20,"bulk":"1","speed":0,"price":2,"level":0,"build":{"ac":2,"hard":4,"hpx":1,"tr":["deflecting"],"defl":"bludgeoning","bulkp":0,"spd":0},"pt":"Escudo de Couro"},{"name":"Salvo Shield","book":"Treasure Vault","ac":2,"hard":4,"hp":20,"bulk":"1","speed":0,"price":6,"level":0,"build":{"ac":2,"hard":4,"hpx":1,"tr":["deflecting"],"defl":"physical ranged","bulkp":0,"spd":0},"pt":"Escudo de Salva"},{"name":"Swordstealer Shield","book":"Treasure Vault","ac":2,"hard":4,"hp":20,"bulk":"1","speed":0,"price":6,"level":0,"build":{"ac":2,"hard":4,"hpx":1,"tr":["deflecting"],"defl":"slashing","bulkp":0,"spd":0},"pt":"Escudo Rouba-Espadas"},{"name":"Meteor Shield","book":"Treasure Vault","ac":2,"hard":4,"hp":16,"bulk":"1","speed":0,"price":4,"level":0,"build":{"ac":2,"hard":4,"hpx":0,"tr":["throw30"],"defl":"bludgeoning","bulkp":0,"spd":0},"pt":"Escudo Meteoro"},{"name":"Harnessed Shield","book":"Treasure Vault","ac":2,"hard":5,"hp":20,"bulk":"2","speed":-5,"price":5,"level":0,"build":{"ac":2,"hard":5,"hpx":0,"tr":["harnessed"],"defl":"bludgeoning","bulkp":1,"spd":1},"pt":"Escudo Arreado"},{"name":"Fortress Shield","book":"Treasure Vault","ac":3,"hard":6,"hp":24,"bulk":"5","speed":-10,"price":20,"level":1,"build":{"ac":3,"hard":6,"hpx":0,"tr":["cover"],"defl":"bludgeoning","bulkp":4,"spd":2},"pt":"Escudo Fortaleza"}]}</script>
+<script>
+(() => {
+const DATA = JSON.parse(document.getElementById('sdata').textContent);
+const $ = id => document.getElementById('s-' + id);
+const NRM = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const PN = o => o.pt || o.name;
+const DFN = { bludgeoning: 'contundente', piercing: 'perfurante', slashing: 'cortante', 'physical ranged': 'físico à distância' };
+const BOOK = { 'Player Core': 'Livro Básico do Jogador' };
+const BUDGET = 5;
+const TRAITS = ['buckler', 'cover', 'deflecting', 'foldaway', 'harnessed', 'inscribed', 'integrated', 'launching', 'throw20', 'throw30'];
+const TNAME = { buckler: 'broquel', cover: 'Buscar Cobertura', deflecting: 'defletor', foldaway: 'dobrável', harnessed: 'arreado', inscribed: 'inscrito',
+  integrated: 'arma integrada', launching: 'disparador', throw20: 'arremesso de escudo 6 m', throw30: 'arremesso de escudo 9 m' };
+const sgn = n => (n < 0 ? '–' : '+') + Math.abs(n);
+
+function cost(t) {
+  if (t === 'cover') return 2 * Math.max(0, 4 - S.ac);
+  if (['harnessed', 'integrated', 'launching', 'throw30'].includes(t)) return 2;
+  return 1;
+}
+function allowed(t) {
+  if (t === 'buckler') return S.ac === 1 && !S.tr.includes('foldaway') && S.bulkp === 0;
+  if (t === 'foldaway') return S.ac === 1 && !S.tr.includes('buckler');
+  if (t === 'throw20') return !S.tr.includes('throw30');
+  if (t === 'throw30') return !S.tr.includes('throw20');
+  return true;
+}
+
+let S;
+function blank() { return { name: '', ac: 1, hard: 3, hpx: 0, tr: [], defl: 'bludgeoning', bulkp: 0, spd: 0, official: null }; }
+
+function seg(el, items, cur, onpick) {
+  el.innerHTML = '';
+  for (const [val, label, disabled] of items) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', String(val === cur));
+    if (disabled) b.disabled = true;
+    b.onclick = () => { onpick(val); S.official = S.official; update(); };
+    el.appendChild(b);
+  }
+}
+for (const t of TRAITS) {
+  const l = document.createElement('label');
+  l.innerHTML = `<input type="checkbox" value="${t}"> <span>${TNAME[t]}</span><span class="c"></span>`;
+  l.querySelector('input').onchange = e => {
+    if (e.target.checked) { if (!S.tr.includes(t)) S.tr.push(t); } else S.tr = S.tr.filter(x => x !== t);
+    update();
+  };
+  $('traits').appendChild(l);
+}
+$('name').oninput = () => { S.name = $('name').value; render(); };
+$('defl').onchange = () => { S.defl = $('defl').value; render(); };
+
+function compute() {
+  const lines = [], warn = [];
+  let pts = 0;
+  const add = (l, n) => { lines.push([l, n]); pts += n; };
+  add('Orçamento', BUDGET);
+  if (S.bulkp) add(`+${S.bulkp} de Volume`, S.bulkp);
+  if (S.spd) add(`Velocidade ${S.spd === 1 ? '–1,5 metro' : '–3 metros'}`, S.spd);
+  if (S.ac === 2) add('Bônus de CA +2', -1);
+  if (S.ac === 3) add('Bônus de CA +3', -3);
+  if (S.hard > 3) add(`Dureza ${S.hard}`, -2 * (S.hard - 3));
+  if (S.hpx) add(`+${4 * S.hpx} Pontos de Vida`, -S.hpx);
+  let bought = 0;
+  for (const t of S.tr) { const c = cost(t); add(TNAME[t] + (t === 'deflecting' ? ` (${DFN[S.defl]})` : ''), -c); if (t !== 'cover') bought += c; }
+  const left = pts;
+  if (left < 0) warn.push(`Passou do orçamento em ${-left} ponto${left === -1 ? '' : 's'}. Abaixe a Dureza ou o bônus de CA, tire um traço ou pegue uma desvantagem.`);
+  else if (left > 0) warn.push(`${left} ponto${left === 1 ? ' sobrou e é perdido' : 's sobraram e são perdidos'}. Tudo bem num escudo barato.`);
+  if (S.ac === 3 && S.bulkp < 2) warn.push('Um bônus de CA +3 precisa de pelo menos +2 de Volume.');
+  if (S.tr.includes('cover') && S.ac >= 4) warn.push('Buscar Cobertura não acrescenta nada com +4.');
+  const small = S.tr.includes('buckler') || S.tr.includes('foldaway');
+  let hp = 4 * S.hard + 4 * S.hpx;
+  if (small) hp = Math.floor(hp / 2);
+  const bulk = S.tr.includes('buckler') ? 'L' : String(1 + S.bulkp);
+  const lvl1 = S.ac >= 3 || S.hard >= 6;
+  const price = lvl1 ? 20 : 1 + (S.hard >= 4 ? 1 : 0) + bought + (S.tr.includes('cover') ? 8 : 0);
+  return { lines, left, warn, hp, bt: Math.floor(hp / 2), bulk, speed: -5 * S.spd, price, level: lvl1 ? 1 : 0 };
+}
+
+function update() {
+  if (S.ac !== 1) S.tr = S.tr.filter(t => t !== 'buckler' && t !== 'foldaway');
+  for (let i = 0; i < 2; i++) S.tr = S.tr.filter(allowed);
+  render();
+}
+let lastText = '';
+function render() {
+  seg($('bulkp'), [0, 1, 2, 3, 4].map(n => [n, n ? '+' + n : 'Nenhum', n > 0 && S.tr.includes('buckler')]), S.bulkp, v => S.bulkp = v);
+  seg($('spd'), [0, 1, 2].map(n => [n, n ? (n === 1 ? '–1,5 metro' : '–3 metros') : 'Nenhuma']), S.spd, v => S.spd = v);
+  seg($('ac'), [[1, '+1'], [2, '+2'], [3, '+3']], S.ac, v => S.ac = v);
+  seg($('hard'), [3, 4, 5, 6].map(n => [n, String(n)]), S.hard, v => S.hard = v);
+  seg($('hpx'), [0, 1, 2].map(n => [n, n ? '+' + 4 * n : 'Nenhum']), S.hpx, v => S.hpx = v);
+  $('name').value = S.name;
+  $('defl').value = S.defl; $('defl').disabled = !S.tr.includes('deflecting');
+  for (const l of $('traits').children) {
+    const i = l.querySelector('input'), t = i.value, ok = allowed(t) || S.tr.includes(t);
+    i.checked = S.tr.includes(t); i.disabled = !ok; l.classList.toggle('dis', !ok);
+    l.querySelector('.c').textContent = '–' + cost(t);
+  }
+  const r = compute();
+  $('oAC').textContent = sgn(S.ac);
+  $('oPts').textContent = `bônus de CA · ${r.left} ponto${Math.abs(r.left) === 1 ? '' : 's'} sobrando`;
+  const msgs = r.warn.map(w => `<div class="msg warn">${w}</div>`);
+  if (S.official) {
+    const o = S.official, diff = [];
+    if (o.ac !== S.ac) diff.push(`bônus de CA ${sgn(o.ac)}`);
+    if (o.hard !== S.hard) diff.push(`Dureza ${o.hard}`);
+    if (o.hp !== r.hp) diff.push(`${o.hp} Pontos de Vida`);
+    if (o.bulk !== r.bulk) diff.push(`Volume ${o.bulk}`);
+    if (o.speed !== r.speed) diff.push(`penalidade de Velocidade ${o.speed ? (o.speed === -5 ? '–1,5 metro' : '–3 metros') : 'nenhuma'}`);
+    msgs.push(!diff.length && r.left >= 0 ? `<div class="msg ok">Bate com o escudo oficial ${PN(o)} (${BOOK[o.book] || o.book}). O Preço oficial dele é ${o.price} po.</div>`
+      : `<div class="msg warn">O escudo oficial ${PN(o)} tem ${diff.join(', ') || 'as mesmas estatísticas'}${r.left < 0 ? ', e esta construção passa do orçamento' : ''}. O escudo oficial mantém suas estatísticas.</div>`);
+  }
+  $('oMsgs').innerHTML = msgs.join('');
+  const nm = S.name || 'Escudo sem nome';
+  $('oName').textContent = nm;
+  $('oKind').textContent = 'Item ' + r.level;
+  const tl = [];
+  if (S.ac === 3) tl.push('pesado 2');
+  for (const t of S.tr) {
+    if (t === 'buckler' || t === 'cover') continue;
+    tl.push(t === 'deflecting' ? `defletor ${DFN[S.defl]}` : t === 'throw20' ? 'arremesso de escudo 6 metros' : t === 'throw30' ? 'arremesso de escudo 9 metros' : TNAME[t]);
+  }
+  tl.sort((a, b) => a.localeCompare(b, 'pt'));
+  $('oTags').innerHTML = tl.map(t => `<span>${t}</span>`).join('');
+  const acTxt = sgn(S.ac) + (S.tr.includes('cover') && S.ac < 4 ? ' (+4 ao Buscar Cobertura)' : '');
+  const spd = r.speed ? (r.speed === -5 ? '–1,5 metro' : '–3 metros') : '—';
+  $('oL1').innerHTML = `<b>Bônus de CA</b> ${acTxt}; <b>Dureza</b> ${S.hard}; <b>PV (LQ)</b> ${r.hp} (${r.bt})`;
+  $('oL2').innerHTML = `<b>Penalidade de Velocidade</b> ${spd}; <b>Volume</b> ${r.bulk}; <b>Preço</b> ${r.price} po${S.tr.includes('buckler') ? '; erga-o com essa mão livre ou segurando um objeto leve que não seja arma' : ''}`;
+  $('oLines').innerHTML = r.lines.map(([l, n]) => `<div><span>${l}</span><span>${n > 0 ? '+' : n < 0 ? '–' : ''}${Math.abs(n)}</span></div>`).join('')
+    + `<div class="tot"><span>Pontos sobrando</span><span>${r.left}</span></div>`;
+  lastText = [nm + ` (item ${r.level})`, `Escudo; Bônus de CA ${acTxt}; Dureza ${S.hard}; PV (LQ) ${r.hp} (${r.bt})`, tl.length ? `Traços ${tl.join(', ')}` : '',
+    `Penalidade de Velocidade ${spd}; Volume ${r.bulk}; Preço ${r.price} po`,
+    'Construção: ' + r.lines.map(([l, n]) => `${l} ${n > 0 ? '+' : n < 0 ? '–' : ''}${Math.abs(n)}`).join(', ') + ` = ${r.left} pontos sobrando`].filter(Boolean).join('\n');
+  EQ.changed('s', S);
+}
+
+const offIn = $('offIn'), offList = $('offList');
+function loadOfficial(o) { EQ.detach('s');
+  S = { name: PN(o), ...JSON.parse(JSON.stringify(o.build)), official: o };
+  offIn.value = ''; offList.hidden = true; update();
+}
+offIn.oninput = () => {
+  const q = offIn.value.trim().toLowerCase();
+  if (!q) { offList.hidden = true; return; }
+  const hits = DATA.shields.filter(a => NRM(PN(a) + ' ' + a.name).includes(NRM(q))).slice(0, 12);
+  offList.innerHTML = hits.map(a => `<li><button type="button" data-i="${DATA.shields.indexOf(a)}">${PN(a)}<small>${sgn(a.ac)}, Dureza ${a.hard}</small></button></li>`).join('') || '<li><small>Nenhum escudo oficial com esse nome.</small></li>';
+  offList.hidden = false;
+};
+offList.onclick = e => { const b = e.target.closest('button'); if (b) loadOfficial(DATA.shields[+b.dataset.i]); };
+document.addEventListener('click', e => { if (!e.target.closest('.sugg')) offList.hidden = true; });
+$('newBtn').onclick = () => { EQ.reset('s'); S = blank(); update(); };
+$('copyBtn').onclick = () => navigator.clipboard && navigator.clipboard.writeText(EQ.text('s')).then(() => { $('copyBtn').textContent = 'Copiado'; setTimeout(() => $('copyBtn').textContent = 'Copiar como texto', 1500); });
+$('linkBtn').onclick = () => navigator.clipboard && navigator.clipboard.writeText(location.href).then(() => { $('linkBtn').textContent = 'Copiado'; setTimeout(() => $('linkBtn').textContent = 'Copiar link', 1500); });
+
+S = blank();
+try {
+  const h = EQ.initial('s');
+  if (h) {
+    const off = h.official ? DATA.shields.find(a => a.name === h.official) : null;
+    S = { ...blank(), ...h, official: off || null };
+  }
+} catch (e) { S = blank(); }
+update();
+EQ.reg('s', {
+  load(h) { const off = h && h.official ? DATA.shields.find(x => x.name === h.official) : null; S = { ...blank(), ...(h || {}), official: off || null }; update(); },
+  info() { const r = compute(); return { name: S.name || 'Escudo sem nome', level: r.level, cp: Math.round(r.price * 100), text: lastText }; }
+});
+})();
+</script>
+<script>EQ.boot();</script>
+</body>
+</html>
