@@ -25,3 +25,28 @@ Both tools work on a computer or a phone. Saved spells and items stay in your br
 Both books are released under the ORC License and use the Pathfinder compatibility logo under the Paizo Compatibility License. The full notices are on each book's Legal page.
 
 Pathfinder is a registered trademark of Paizo Inc. This is an unofficial fan work, not published, endorsed, or approved by Paizo.
+
+---
+
+# Mana e Aço · Além do Mortal (português)
+
+Dois suplementos gratuitos para as regras Remaster de *Pathfinder Segunda Edição*, e duas ferramentas online que os acompanham.
+
+**[Abrir o site em português](https://gabriel-0-3.github.io/mana-casting/pt/)**
+
+## Livros (PDF)
+
+- **[*Mana e Aço* 0.6](https://gabriel-0-3.github.io/mana-casting/Mana_e_Aco.pdf)**: conjuração com uma reserva de mana e palavras, opções marciais, criadores de armas, armaduras e escudos, itens imbuídos e itens progressivos.
+
+## Ferramentas
+
+- **[Calculadora de Conjuração por Mana](https://gabriel-0-3.github.io/mana-casting/pt/)**: monte um encantamento, calcule o custo em mana e leia como um bloco de magia. Traz a versão de mana das 376 magias do *Livro Básico do Jogador* e do *Livro Básico do Jogador 2*.
+- **[Criador de Equipamentos](https://gabriel-0-3.github.io/mana-casting/pt/equipment.html)**: construa armas, armaduras e escudos, salve-os e imbua-os com uma magia da calculadora.
+
+As duas ferramentas funcionam no computador ou no celular. Magias e itens salvos ficam no seu navegador, e as versões em inglês e em português compartilham o que você salvou.
+
+## Licença
+
+Os dois livros são lançados sob a Licença ORC e usam o logo de compatibilidade com Pathfinder sob a Paizo Compatibility License. Os avisos completos estão na página Legal de cada livro.
+
+Pathfinder é uma marca registrada da Paizo Inc. Este é um trabalho de fã não oficial, não publicado, endossado nem aprovado pela Paizo.
