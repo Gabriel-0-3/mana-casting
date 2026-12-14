@@ -242,8 +242,8 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
   <header class="top">
     <div>
       <h1>Mana Casting Calculator</h1>
-      <p>Build an incantation, price it, and read it as a spell block. Rules from <i>Mana and Steel</i> 1.5.3, with the mana version of all 376 <i>Player Core</i> and <i>Player Core 2</i> spells.</p>
-      <p><a href="equipment.html">Equipment Builder</a> (weapons, armor, shields) · Books (PDF): <a href="Mana_and_Steel.pdf"><i>Mana and Steel</i> 1.5.3</a> · <a href="Beyond_Mortal.pdf"><i>Beyond Mortal</i> 1.0.2</a></p>
+      <p>Build an incantation, price it, and read it as a spell block. Rules from <i>Mana and Steel</i> 0.6, with the mana version of all 376 <i>Player Core</i> and <i>Player Core 2</i> spells.</p>
+      <p><a href="equipment.html">Equipment Builder</a> (weapons, armor, shields) · Books (PDF): <a href="Mana_and_Steel.pdf"><i>Mana and Steel</i> 0.6</a> · <a href="Beyond_Mortal.pdf"><i>Beyond Mortal</i> 0.2</a></p>
     </div>
     <div class="tabs" role="tablist">
       <button role="tab" data-tab="build" aria-selected="true">Build a spell</button>
@@ -1637,7 +1637,7 @@ p.body { margin: 0 0 10px; max-width: 72ch; }
       `<label class="f">Reserve ring <select data-opt="ring"><option value="">none</option>${Object.entries(RING).map(([g, v]) => `<option value="${g}" ${OPTS.ring === g ? 'selected' : ''}>${g} (+${v})</option>`).join('')}</select></label>` +
       `<label class="f">Word lexicon <select data-opt="lexA">${wordOpts(OPTS.lexA, o => o.c >= 2 && !o.table)}</select> <select data-opt="lexB" title="Greater lexicon only">${wordOpts(OPTS.lexB, o => o.c >= 2 && !o.table)}</select></label>` +
       `<div class="checks">${chkO('belt', 'Belt of deep reserves')}</div>` +
-      `<div class="sub">Progressive items (Chapter 7)</div>` +
+      `<div class="sub">Progressive items (Chapter 9)</div>` +
       `<div class="checks">${chkO('staff', 'Remembering Staff')}${chkO('grimoire', 'Unfinished Grimoire')}${chkO('aegis', 'Hollow Aegis', 'Feed')}${chkO('ledger', 'Ledger Coat', 'Borrow Mana')}</div>` +
       (OPTS.staff ? `<label class="f">Echoes on this spell <select data-opt="echoes">${Array.from({ length: staffCap(cast.level) + 1 }, (_, i) => `<option value="${i}" ${+OPTS.echoes === i ? 'selected' : ''}>${i}</option>`).join('')}</select></label>` : '') +
       (OPTS.grimoire ? `<label class="f">Pages torn on this spell <select data-opt="pages">${[0, 1].map(i => `<option value="${i}" ${+OPTS.pages === i ? 'selected' : ''}>${i}</option>`).join('')}</select></label>` : '') +
