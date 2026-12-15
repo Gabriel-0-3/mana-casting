@@ -36,8 +36,8 @@ Dois suplementos gratuitos para as regras Remaster de *Pathfinder Segunda Ediç�
 
 ## Livros (PDF)
 
-- **[*Mana e Aço* 0.6.2](https://gabriel-0-3.github.io/mana-casting/Mana_e_Aco.pdf)**: conjuração com uma reserva de mana e palavras, opções marciais, criadores de armas, armaduras e escudos, itens imbuídos e itens progressivos.
-- **[*Além do Mortal* 0.3](https://gabriel-0-3.github.io/mana-casting/Alem_do_Mortal.pdf)**: a ancestralidade Zorth, quatro classes (Sanguívoro, Flagelado, Andarilho, Mão-Mágica), arquétipos, talentos, itens, magias, itens progressivos, regras para o Mestre e bestiário.
+- **[*Mana e Aço* 0.6.4](https://gabriel-0-3.github.io/mana-casting/Mana_e_Aco.pdf)**: conjuração com uma reserva de mana e palavras, opções marciais, criadores de armas, armaduras e escudos, itens imbuídos e itens progressivos.
+- **[*Além do Mortal* 0.3.2](https://gabriel-0-3.github.io/mana-casting/Alem_do_Mortal.pdf)**: a ancestralidade Zorth, quatro classes (Sanguívoro, Flagelado, Andarilho, Mão-Mágica), arquétipos, talentos, itens, magias, itens progressivos, regras para o Mestre e bestiário.
 
 ## Ferramentas
 
