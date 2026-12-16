@@ -118,8 +118,8 @@ table.ref th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em
 <div class="wrap">
   <header class="top">
     <h1>Equipment Builder</h1>
-    <p>Build weapons, armor, and shields with the rules from <i>Mana and Steel</i> 0.6.2, save them, and imbue them with a mana spell.</p>
-    <p><a href="./">Mana Casting Calculator</a> · Books (PDF): <a href="Mana_and_Steel.pdf"><i>Mana and Steel</i> 0.6.2</a> · <a href="Beyond_Mortal.pdf"><i>Beyond Mortal</i> 0.3</a> · <a href="pt/equipment.html" lang="pt-BR">Versão em português</a></p>
+    <p>Build weapons, armor, and shields with the rules from <i>Mana and Steel</i> 0.7, save them, and imbue them with a mana spell.</p>
+    <p><a href="./">Mana Casting Calculator</a> · Books (PDF): <a href="Mana_and_Steel.pdf"><i>Mana and Steel</i> 0.7</a> · <a href="Beyond_Mortal.pdf"><i>Beyond Mortal</i> 0.3</a> · <a href="pt/equipment.html" lang="pt-BR">Versão em português</a></p>
   </header>
   <nav class="tabs" role="tablist" aria-label="Builders">
     <button type="button" role="tab" data-tab="w">Weapons</button>
@@ -128,7 +128,7 @@ table.ref th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em
     <button type="button" role="tab" data-tab="i">My items</button>
   </nav>
 <section class="panel" id="tab-w" role="tabpanel" hidden>
-  <p class="intro">Build a weapon or unarmed attack with the rules from <i>Mana and Steel</i> 0.6.2, chapter 2. Choose a category, a grip, a delivery, and traits; the points you have left buy the damage die.</p>
+  <p class="intro">Build a weapon or unarmed attack with the rules from <i>Mana and Steel</i> 0.7, chapter 2. Choose a category, a grip, a delivery, and traits; the points you have left buy the damage die.</p>
   <div class="grid">
     <div>
       <div class="card">
@@ -163,16 +163,13 @@ table.ref th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em
       <div class="card">
         <h2>Traits</h2>
         <div class="row">
-          <label class="f">Deadly<select id="w-v-deadly"></select></label>
-          <label class="f">Fatal<select id="w-v-fatal"></select></label>
-          <label class="f">Thrown<select id="w-v-thrown"></select></label>
           <label class="f">Scatter<select id="w-v-scatter"></select></label>
           <label class="f">Capacity<select id="w-v-capacity"></select></label>
           <label class="f">Versatile<select id="w-v-versatile"></select></label>
         </div>
         <div class="lbl">Other traits</div>
         <div class="traits" id="w-traits"></div>
-        <p class="hint">Two-hand: built with one hand; in two hands the die is two sizes larger, up to d12. Jousting: one hand while mounted, with the die one size smaller. Transforming: build each form separately, paying 1 point in each.</p>
+        <p class="hint">Deadly: the deadly die is one size larger than the damage die, up to d12. Fatal: the fatal die is two sizes larger, up to d12; not with deadly, and not on a d12 weapon. Thrown: 20 feet. Capacity: not with reload 2. Two-hand: built with one hand; in two hands the die is two sizes larger, up to d12. Jousting: one hand while mounted, with the die one size smaller. Transforming: build each form separately, paying 1 point in each.</p>
       </div>
 
       <div class="card">
@@ -207,11 +204,11 @@ table.ref th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em
       <div class="card">
         <h2>Imbue a mana spell</h2>
         <label class="f">Spell<select id="w-iSpell"></select></label>
-        <p class="hint" id="w-iNone">Spells you save in the <a href="./">Mana Casting Calculator</a> on this device show up here. You can also type a rank yourself.</p>
+        <p class="hint" id="w-iNone">Spells you save in the <a href="./">Mana Casting Calculator</a> on this device show up here. You can also type a mana cost yourself.</p>
         <div id="w-iMore" hidden>
           <div class="row" id="w-iHandRow" style="margin-top:12px">
             <label class="f">Spell name<input type="text" id="w-iName" placeholder="Unnamed spell"></label>
-            <label class="f">Rank<select id="w-iRank"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></label>
+            <label class="f">Mana<select id="w-iRank"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option></select></label>
           </div>
           <div class="lbl">How often</div>
           <div class="seg" id="w-iOften"></div>
@@ -240,7 +237,7 @@ table.ref th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em
   </div>
 </section>
 <section class="panel" id="tab-a" role="tabpanel" hidden>
-  <p class="intro">Build armor with the rules from <i>Mana and Steel</i> 0.6.2, chapter 2. Choose a category, take drawbacks and traits, and spend the points you have left on the AC bonus and the Dex cap.</p>
+  <p class="intro">Build armor with the rules from <i>Mana and Steel</i> 0.7, chapter 2. Choose a category, take drawbacks and traits, and spend the points you have left on the AC bonus and the Dex cap.</p>
   <div class="grid">
     <div>
       <div class="card">
@@ -267,7 +264,7 @@ table.ref th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em
         <div class="traits" id="a-draw"></div>
         <div class="lbl">Traits</div>
         <div class="traits" id="a-traits"></div>
-        <p class="hint">Lightweight is light armor only: Bulk L and no check penalty. Laminar costs 1 point in heavy armor and nothing otherwise. Bulwark is free, on heavy armor with Dex cap +0 only.</p>
+        <p class="hint">Lightweight is light armor only: Bulk L and no check penalty. Heavy armor with Dex cap +0 always has bulwark, and no other armor can.</p>
       </div>
 
       <div class="card">
@@ -305,11 +302,11 @@ table.ref th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em
       <div class="card">
         <h2>Imbue a mana spell</h2>
         <label class="f">Spell<select id="a-iSpell"></select></label>
-        <p class="hint" id="a-iNone">Spells you save in the <a href="./">Mana Casting Calculator</a> on this device show up here. You can also type a rank yourself.</p>
+        <p class="hint" id="a-iNone">Spells you save in the <a href="./">Mana Casting Calculator</a> on this device show up here. You can also type a mana cost yourself.</p>
         <div id="a-iMore" hidden>
           <div class="row" id="a-iHandRow" style="margin-top:12px">
             <label class="f">Spell name<input type="text" id="a-iName" placeholder="Unnamed spell"></label>
-            <label class="f">Rank<select id="a-iRank"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></label>
+            <label class="f">Mana<select id="a-iRank"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option></select></label>
           </div>
           <div class="lbl">How often</div>
           <div class="seg" id="a-iOften"></div>
@@ -336,7 +333,7 @@ table.ref th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em
   </div>
 </section>
 <section class="panel" id="tab-s" role="tabpanel" hidden>
-  <p class="intro">Build a shield with the rules from <i>Mana and Steel</i> 0.6.2, chapter 2. Every shield starts at +1 AC, Hardness 3, and 1 Bulk with 5 points. Take drawbacks, then spend points on the AC bonus, Hardness, Hit Points, and traits.</p>
+  <p class="intro">Build a shield with the rules from <i>Mana and Steel</i> 0.7, chapter 2. Every shield starts at +1 AC, Hardness 3, and 1 Bulk with 5 points. Take drawbacks, then spend points on the AC bonus, Hardness, Hit Points, and traits.</p>
   <div class="grid">
     <div>
       <div class="card">
@@ -402,11 +399,11 @@ table.ref th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em
       <div class="card">
         <h2>Imbue a mana spell</h2>
         <label class="f">Spell<select id="s-iSpell"></select></label>
-        <p class="hint" id="s-iNone">Spells you save in the <a href="./">Mana Casting Calculator</a> on this device show up here. You can also type a rank yourself.</p>
+        <p class="hint" id="s-iNone">Spells you save in the <a href="./">Mana Casting Calculator</a> on this device show up here. You can also type a mana cost yourself.</p>
         <div id="s-iMore" hidden>
           <div class="row" id="s-iHandRow" style="margin-top:12px">
             <label class="f">Spell name<input type="text" id="s-iName" placeholder="Unnamed spell"></label>
-            <label class="f">Rank<select id="s-iRank"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></label>
+            <label class="f">Mana<select id="s-iRank"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option></select></label>
           </div>
           <div class="lbl">How often</div>
           <div class="seg" id="s-iOften"></div>
@@ -454,8 +451,7 @@ const EQ = (() => {
   const KIND = { w: 'weapon', a: 'armor', s: 'shield' };
   const KNAME = { w: 'Weapon', a: 'Armor', s: 'Shield' };
   const KOF = { weapon: 'w', armor: 'a', shield: 's' };
-  const SC = [0, 4, 12, 30, 70, 150, 300, 600, 1300, 3000, 8000], WD = [0, 60, 160, 360, 700, 1400, 3000, 6500, 15000, 40000];
-  const TRP = { 2: 7, 4: 20, 6: 50, 8: 100, 10: 180, 12: 400, 14: 800, 16: 1600, 18: 4800, 20: 14000 };
+  const CON = [0, 4, 7, 12, 20, 30, 50, 70, 100, 150, 180, 300, 400, 600, 800, 1300, 1600, 3000, 4800, 8000, 14000];
   const PM = [0, 20, 35, 60, 100, 160, 250, 360, 500, 700, 900, 1300, 2000, 3000, 4500, 6500, 10000, 15000, 24000, 40000, 70000];
   const DCL = [0, 15, 16, 18, 19, 20, 22, 23, 24, 26, 27, 28, 30, 31, 32, 34, 35, 36, 38, 39, 40];
   const OFTEN = [['used', 'Once, then used up'], ['trig', 'Once, on a trigger'], ['day', 'Once per day'], ['every', 'Every time, or always on']];
@@ -491,8 +487,8 @@ const EQ = (() => {
   })();
   function cleanImbue(i) {
     if (!i || typeof i !== 'object') return null;
-    const r = Math.max(1, Math.min(10, Math.floor(+i.rank) || 1));
-    const out = { src: i.src === 'hand' ? 'hand' : 'saved', spellId: i.spellId ? String(i.spellId) : '', name: String(i.name || '').slice(0, 80), rank: r, mana: +i.mana || 0,
+    const r0 = Math.max(1, Math.min(10, Math.floor(+i.rank) || 1)), m = Math.max(1, Math.min(20, Math.floor(+i.mana) || 2 * r0)), r = Math.ceil(m / 2);
+    const out = { src: i.src === 'hand' ? 'hand' : 'saved', spellId: i.spellId ? String(i.spellId) : '', name: String(i.name || '').slice(0, 80), rank: r, mana: m,
       often: OFTEN.some(o => o[0] === i.often) ? i.often : 'every', how: HOW.some(o => o[0] === i.how) ? i.how : 'trig', trig: String(i.trig || '').slice(0, 200) };
     if (typeof i.cast === 'string') out.cast = i.cast;
     return fixHow(out);
@@ -511,12 +507,12 @@ const EQ = (() => {
   }
   function imbueOf(i) {
     if (!i || !i.rank) return null;
-    const r = i.rank;
+    const m = i.mana || 2 * i.rank;
     let L, gp;
-    if (i.often === 'used') { L = 2 * r - 1; gp = SC[r]; }
-    else if (i.often === 'trig') { L = 2 * r; gp = TRP[2 * r]; }
-    else if (i.often === 'day') { L = 2 * r + 1; gp = WD[r]; }
-    else { L = Math.max(3, 4 * r); gp = PM[L]; }
+    if (i.often === 'used') { L = Math.max(1, m - 1); gp = CON[L]; }
+    else if (i.often === 'trig') { L = m; gp = CON[L]; }
+    else if (i.often === 'day') { L = m + 1; gp = PM[L]; }
+    else { L = Math.max(3, 2 * m); gp = PM[L]; }
     if (L > 20 || gp == null) return { L, bad: true };
     return { L, cp: gp * 100 };
   }
@@ -531,7 +527,7 @@ const EQ = (() => {
   function imbueLines(f) {
     if (!f.i) return [];
     const i = f.i, nm = i.name || 'Unnamed spell';
-    const out = [`Imbued spell: ${nm} (rank ${i.rank}${i.mana ? ', ' + i.mana + ' mana' : ''}); ${oftenName(i.often).toLowerCase()}; ${howName(i.how).toLowerCase()}${i.how === 'trig' && i.trig ? ' (' + i.trig + ')' : ''}`];
+    const out = [`Imbued spell: ${nm} (${i.mana} mana, rank ${i.rank}); ${oftenName(i.often).toLowerCase()}; ${howName(i.how).toLowerCase()}${i.how === 'trig' && i.trig ? ' (' + i.trig + ')' : ''}`];
     if (f.im && f.im.bad) out.push(`The spell would make the item level ${f.im.L}, too high for an item.`);
     else {
       out.push(`Finished item: level ${f.level}; Price ${money(f.cp)}; spell DC ${f.dc}, spell attack +${f.dc - 10}`);
@@ -560,10 +556,10 @@ const EQ = (() => {
     const opts = ['<option value="">No spell</option>'];
     for (const s of list) {
       const r = +s.rank || 0;
-      opts.push(`<option value="id:${esc(s.id)}"${r ? '' : ' disabled'}>${esc(s.name || 'Unnamed spell')} (${r ? 'rank ' + r : 'cantrip, can\'t be imbued'})</option>`);
+      opts.push(`<option value="id:${esc(s.id)}"${r ? '' : ' disabled'}>${esc(s.name || 'Unnamed spell')} (${r ? (+s.mana || 2 * r) + ' mana, rank ' + r : 'cantrip, can\'t be imbued'})</option>`);
     }
-    if (i && i.src === 'saved' && !list.some(s => s.id === i.spellId)) opts.push(`<option value="keep">${esc(i.name || 'Unnamed spell')} (rank ${i.rank}, kept with this item)</option>`);
-    opts.push('<option value="hand">Type a rank yourself</option>');
+    if (i && i.src === 'saved' && !list.some(s => s.id === i.spellId)) opts.push(`<option value="keep">${esc(i.name || 'Unnamed spell')} (${i.mana} mana, kept with this item)</option>`);
+    opts.push('<option value="hand">Type a mana cost yourself</option>');
     sel.innerHTML = opts.join('');
     sel.value = !i ? '' : i.src === 'hand' ? 'hand' : list.some(s => s.id === i.spellId) ? 'id:' + i.spellId : 'keep';
     el(K + '-iNone').hidden = list.length > 0;
@@ -576,7 +572,7 @@ const EQ = (() => {
     el(K + '-iHandRow').hidden = !i || i.src !== 'hand';
     const f = finish(K);
     if (i) {
-      el(K + '-iName').value = i.name; el(K + '-iRank').value = String(i.rank);
+      el(K + '-iName').value = i.name; el(K + '-iRank').value = String(i.mana);
       seg(el(K + '-iOften'), OFTEN, i.often, v => { i.often = v; fixHow(i); });
       seg(el(K + '-iHow'), HOW.map(([v, l]) => [v, l, (i.often === 'trig' && v !== 'trig') || (i.often === 'every' && v === 'act') || (i.often !== 'every' && v === 'on')]), i.how, v => { i.how = v; });
       el(K + '-iTrigRow').hidden = i.how !== 'trig';
@@ -587,7 +583,7 @@ const EQ = (() => {
       el(K + '-iLines').innerHTML = rows.map(([a, b]) => `<div><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join('')
         + (im.bad ? '' : `<div class="tot"><span>Finished item</span><span>level ${f.level} · ${money(f.cp)}</span></div>`);
       const msgs = [];
-      if (im.bad) msgs.push(`<div class="msg warn">That makes the item level ${im.L}. An item can't be higher than level 20${i.often === 'every' ? ', so a spell that works every time can be at most 5th rank' : ''}.</div>`);
+      if (im.bad) msgs.push(`<div class="msg warn">That makes the item level ${im.L}. An item can't be higher than level 20${i.often === 'every' ? ', so a spell that works every time can cost at most 10 mana' : ''}.</div>`);
       else {
         msgs.push(`<div class="msg ok">Spell DC ${f.dc}, spell attack +${f.dc - 10}. Anyone can use it, whatever their tradition.</div>`);
         if (i.often === 'every') msgs.push(`<div class="msg ok">The spell fills one property rune slot.</div>`);
@@ -603,16 +599,16 @@ const EQ = (() => {
       const v = e.target.value;
       if (!v) IM[K] = null;
       else if (v === 'keep') {}
-      else if (v === 'hand') IM[K] = fixHow({ src: 'hand', spellId: '', name: '', rank: 1, mana: 0, often: IM[K] ? IM[K].often : 'every', how: IM[K] ? IM[K].how : 'trig', trig: IM[K] ? IM[K].trig : '' });
+      else if (v === 'hand') IM[K] = fixHow({ src: 'hand', spellId: '', name: '', rank: 1, mana: 2, often: IM[K] ? IM[K].often : 'every', how: IM[K] ? IM[K].how : 'trig', trig: IM[K] ? IM[K].trig : '' });
       else {
         const s = spells().find(x => 'id:' + x.id === v);
-        if (s) IM[K] = fixHow({ src: 'saved', spellId: s.id, name: String(s.name || ''), rank: Math.max(1, Math.min(10, +s.rank || 1)), mana: +s.mana || 0, cast: s.cast,
+        if (s) IM[K] = fixHow({ src: 'saved', spellId: s.id, name: String(s.name || ''), rank: Math.max(1, Math.min(10, +s.rank || 1)), mana: Math.max(1, Math.min(20, +s.mana || 2 * (+s.rank || 1))), cast: s.cast,
           often: IM[K] ? IM[K].often : 'every', how: IM[K] ? IM[K].how : 'trig', trig: IM[K] ? IM[K].trig : '' });
       }
       changed(K);
     };
     el(K + '-iName').oninput = e => { if (IM[K]) { IM[K].name = e.target.value.slice(0, 80); writeHash(K); } };
-    el(K + '-iRank').onchange = e => { if (IM[K]) { IM[K].rank = +e.target.value; changed(K); } };
+    el(K + '-iRank').onchange = e => { if (IM[K]) { IM[K].mana = +e.target.value; IM[K].rank = Math.ceil(IM[K].mana / 2); changed(K); } };
     el(K + '-iTrig').oninput = e => { if (IM[K]) { IM[K].trig = e.target.value.slice(0, 200); writeHash(K); } };
     el(K + '-saveBtn').onclick = () => save(K, false);
     el(K + '-saveNewBtn').onclick = () => save(K, true);
@@ -676,7 +672,7 @@ const EQ = (() => {
     el('eq-count').textContent = a.length ? `${a.length} item${a.length === 1 ? '' : 's'} saved on this device.` : 'Nothing saved yet. Build an item and press Save to My items.';
     el('eq-exportTxt').disabled = el('eq-exportJson').disabled = !a.length;
     box.innerHTML = a.map(r => {
-      const imb = r.imbue ? `<p><b>Imbued</b> ${esc(r.imbue.name || 'Unnamed spell')}, rank ${esc(r.imbue.rank)}, ${esc(oftenName(r.imbue.often).toLowerCase())}</p>` : '';
+      const imb = r.imbue ? `<p><b>Imbued</b> ${esc(r.imbue.name || 'Unnamed spell')}, ${esc(r.imbue.mana || 2 * r.imbue.rank)} mana, ${esc(oftenName(r.imbue.often).toLowerCase())}</p>` : '';
       return `<div class="item"><div class="block"><div class="name"><span>${esc(r.name)}</span><small>${esc(KNAME[KOF[r.kind]] || '')} · Item ${esc(r.level)}</small></div>
         <p><b>Price</b> ${esc(money(+r.price || 0))}</p>${imb}</div>
         <div class="btns"><button type="button" class="p" data-open="${esc(r.id)}">Open</button><button type="button" data-copy="${esc(r.id)}">Copy as text</button>
@@ -774,16 +770,15 @@ const DELNAME = { melee: 'Melee', bow: 'Bow', crossbow: 'Crossbow', firearm: 'Fi
 const RANGES = { bow: [[40, 1], [60, 0], [100, 0]], crossbow: [[60, 1], [120, 0]], firearm: [[30, 1], [60, 0], [150, -1]],
   launcher: [[20, 1], [30, 0], [60, -1]], sling: [[20, 1], [50, 0], [100, -1]] };
 const COST = { repeating: 4, finesse: 2, 'free-hand': 2, hampering: 2, injection: 2, reach: 2, tearing: 2,
-  agile: 1, backswing: 1, climbing: 1, disarm: 1, forceful: 1, jousting: 1, parry: 1, razing: 1, recall: 1, shove: 1, sweep: 1,
-  switching: 1, transforming: 1, trip: 1, twin: 1, 'two-hand': 1,
-  attached: 0, backstabber: 0, brace: 0, concealable: 0, concussive: 0, 'double-barrel': 0, grapple: 0, kickback: 0, nonlethal: 0, propulsive: 0, unarmed: 0 };
+  fatal: 2, agile: 1, backstabber: 1, backswing: 1, brace: 1, climbing: 1, concealable: 1, concussive: 1, deadly: 1, disarm: 1, 'double-barrel': 1,
+  forceful: 1, grapple: 1, jousting: 1, kickback: 1, parry: 1, propulsive: 1, razing: 1, recall: 1, shove: 1, sweep: 1,
+  switching: 1, thrown: 1, transforming: 1, trip: 1, twin: 1, 'two-hand': 1,
+  attached: 0, nonlethal: 0, unarmed: 0 };
+const MOVED = ['deadly', 'fatal', 'thrown'];
 const VAL = {
-  deadly: [['', 'none', 0], ['d4', 'd4', 0], ['d6', 'd6', 1], ['d8', 'd8', 1], ['d10', 'd10', 1], ['d12', 'd12', 2]],
-  fatal: [['', 'none', 0], ['d8', 'd8', 3], ['d10', 'd10', 3], ['d12', 'd12', 3]],
-  thrown: [['', 'none', 0], ['10', '10 feet', 1], ['20', '20 feet', 1], ['30', '30 feet', 1], ['40', '40 feet', 2]],
   scatter: [['', 'none', 0], ['5', '5 feet', 1], ['10', '10 feet', 2]],
   capacity: [['', 'none', 0], ['2', '2', 0], ['3', '3', 0], ['4', '4', 0]],
-  versatile: [['', 'none', 0], ['B', 'bludgeoning', 0], ['P', 'piercing', 0], ['S', 'slashing', 0]],
+  versatile: [['', 'none', 0], ['B', 'bludgeoning', 1], ['P', 'piercing', 1], ['S', 'slashing', 1]],
 };
 const DTN = { B: 'bludgeoning', P: 'piercing', S: 'slashing' };
 const GROUPS = ['axe', 'bow', 'brawling', 'club', 'crossbow', 'dart', 'firearm', 'flail', 'hammer', 'knife', 'pick', 'polearm', 'sling', 'spear', 'sword'];
@@ -814,7 +809,7 @@ for (const t of Object.keys(COST).sort()) {
   const l = document.createElement('label');
   l.innerHTML = `<input type="checkbox" value="${t}"> <span>${t}</span><span class="c">${COST[t] ? '–' + COST[t] : '0'}</span>`;
   l.querySelector('input').onchange = e => {
-    if (e.target.checked) { if (!S.tr.includes(t)) S.tr.push(t); } else S.tr = S.tr.filter(x => x !== t);
+    if (e.target.checked) { if (!S.tr.includes(t)) S.tr.push(t); if (t === 'deadly' || t === 'fatal') S.tr = S.tr.filter(x => x !== (t === 'deadly' ? 'fatal' : 'deadly')); } else S.tr = S.tr.filter(x => x !== t);
     update();
   };
   trEl.appendChild(l);
@@ -822,7 +817,7 @@ for (const t of Object.keys(COST).sort()) {
 $('name').oninput = () => { S.name = $('name').value; render(); };
 $('dtype').onchange = () => { S.dtype = $('dtype').value; update(); };
 $('range').onchange = () => { S.range = +$('range').value; update(); };
-$('reload').onchange = () => { S.reload2 = $('reload').value === '2'; update(); };
+$('reload').onchange = () => { S.reload2 = $('reload').value === '2'; if (S.reload2) delete S.v.capacity; update(); };
 $('group').onchange = () => { S.group = $('group').value; render(); };
 
 // ---------- rules
@@ -851,7 +846,8 @@ function compute() {
   if (left < 0) warn.push(`Over budget by ${-left} point${left === -1 ? '' : 's'}. Drop a trait or add a grip or category.`);
   else if (left > 8) warn.push(`${left - 8} point${left - 8 === 1 ? ' is' : 's are'} lost: d12 is the largest die.`);
   else if (left % 2 === 1 && left < 8) warn.push('1 point is unspent. You can buy a trait that costs 1 point without changing the die.');
-  if (S.v.fatal && DIES.indexOf(S.v.fatal) <= idx) warn.push('The fatal die must be larger than the damage die.');
+  if (S.tr.includes('fatal') && idx === 4) warn.push('A d12 weapon can\'t have fatal.');
+  if (S.tr.includes('deadly') && S.tr.includes('fatal')) warn.push('A weapon can\'t have both deadly and fatal.');
   if (S.v.versatile && S.v.versatile === S.dtype) warn.push('Versatile must name another damage type.');
   return { lines, left, die, idx, warn };
 }
@@ -863,15 +859,15 @@ function groupOK(g, r) {
     case 'brawling': return (t.has('unarmed') || t.has('free-hand') || t.has('attached')) && S.hands === 1 && i <= 1;
     case 'club': return melee && dt === 'B';
     case 'crossbow': return S.del === 'crossbow';
-    case 'dart': return (!!S.v.thrown || S.del === 'launcher') && (dt === 'P' || dt === 'S');
+    case 'dart': return (t.has('thrown') || S.del === 'launcher') && (dt === 'P' || dt === 'S');
     case 'firearm': return S.del === 'firearm';
     case 'flail': return melee && (t.has('disarm') || t.has('trip') || t.has('backswing'));
     case 'hammer': return melee && dt === 'B' && i >= 1;
     case 'knife': return melee && (dt === 'S' || dt === 'P') && S.hands === 1 && (t.has('agile') || t.has('finesse')) && i <= 1;
-    case 'pick': return melee && dt === 'P' && !!S.v.fatal;
+    case 'pick': return melee && dt === 'P' && t.has('fatal');
     case 'polearm': return melee && S.hands === 2 && reach;
     case 'sling': return S.del === 'sling';
-    case 'spear': return dt === 'P' && (melee || !!S.v.thrown);
+    case 'spear': return dt === 'P' && (melee || t.has('thrown'));
     case 'sword': return melee && (dt === 'S' || dt === 'P') && !reach;
   }
   return false;
@@ -900,7 +896,9 @@ function traitList(r) {
     const v = S.v[t];
     if (t === 'two-hand') out.push('two-hand ' + DIES[Math.min(4, r.idx + 2)]);
     else if (t === 'jousting') out.push('jousting ' + DIES[Math.max(0, r.idx - 1)]);
-    else if (t === 'thrown') out.push(`thrown ${v} feet`);
+    else if (t === 'deadly') out.push('deadly ' + DIES[Math.min(4, r.idx + 1)]);
+    else if (t === 'fatal') out.push('fatal ' + DIES[Math.min(4, r.idx + 2)]);
+    else if (t === 'thrown') out.push('thrown 20 feet');
     else if (t === 'scatter') out.push(`scatter ${v} feet`);
     else if (t === 'versatile') out.push('versatile ' + v);
     else if (v) out.push(`${t} ${v}`);
@@ -913,9 +911,12 @@ function traitList(r) {
 // ---------- update + render
 function update() {
   // enforce consistency
+  for (const k of MOVED) if (S.v[k]) { if (!S.tr.includes(k)) S.tr.push(k); delete S.v[k]; }
+  if (S.tr.includes('deadly') && S.tr.includes('fatal')) S.tr = S.tr.filter(x => x !== 'deadly');
+  if (S.v.capacity) S.reload2 = false;
   if (S.del === 'bow') { S.hands = 1; S.reload2 = false; }
   if (S.del !== 'melee') {
-    delete S.v.thrown;
+    S.tr = S.tr.filter(t => t !== 'thrown');
     if (!RANGES[S.del].some(x => x[0] === S.range)) S.range = (RANGES[S.del].find(x => x[1] === 0) || RANGES[S.del][0])[0];
   } else { S.range = null; S.reload2 = false; }
   if (S.hands === 2) S.tr = S.tr.filter(t => t !== 'two-hand');
@@ -939,7 +940,7 @@ function render() {
     rs.value = S.range;
     const rl = $('reload'); rl.innerHTML = '';
     const opts = S.del === 'bow' ? [['0', '0']] : [['1', '1'], ['2', '2 (+1)']];
-    for (const [v, l] of opts) { const o = document.createElement('option'); o.value = v; o.textContent = l; rl.appendChild(o); }
+    for (const [v, l] of opts) { const o = document.createElement('option'); o.value = v; o.textContent = l; o.disabled = v === '2' && !!S.v.capacity; rl.appendChild(o); }
     rl.value = S.del === 'bow' ? '0' : S.reload2 ? '2' : '1';
     rl.disabled = S.del === 'bow';
   }
@@ -947,12 +948,12 @@ function render() {
     : ranged ? 'A shorter range increment gives a point; a longer one costs a point.' : 'A melee weapon with the thrown trait uses the trait\'s value as its range increment.';
   for (const k of Object.keys(VAL)) {
     const sel = $('v-' + k); sel.value = S.v[k] || '';
-    sel.disabled = k === 'thrown' && ranged;
+    sel.disabled = k === 'capacity' && S.reload2;
   }
   for (const l of trEl.children) {
     const inp = l.querySelector('input'), t = inp.value;
     inp.checked = S.tr.includes(t);
-    const dis = t === 'two-hand' && S.hands === 2;
+    const dis = (t === 'two-hand' && S.hands === 2) || (t === 'thrown' && ranged);
     inp.disabled = dis; l.classList.toggle('dis', dis);
   }
   const r = compute();
@@ -978,6 +979,10 @@ function render() {
       : `<div class="msg warn">The official ${o.name} has ${o.die}; this build gives ${r.die}. The official weapon keeps its ${o.die}.</div>`);
     if (o.group && !ok.includes(o.group)) msgs.push(`<div class="msg warn">The official ${o.name} is in the ${o.group} group. A built weapon takes a group only when it meets that group's requirements.</div>`);
     if (o.offrange && o.offrange !== S.range) msgs.push(`<div class="msg warn">The official range increment is ${o.offrange} feet; the builder uses the nearest one it offers.</div>`);
+    const ov = o.v || {}, dd = DIES[Math.min(4, r.idx + 1)], fd = DIES[Math.min(4, r.idx + 2)];
+    if (r.left >= 0 && ov.deadly && S.tr.includes('deadly') && ov.deadly !== dd) msgs.push(`<div class="msg warn">The official ${o.name} has deadly ${ov.deadly}; this build gives deadly ${dd}.</div>`);
+    if (r.left >= 0 && ov.fatal && S.tr.includes('fatal') && ov.fatal !== fd) msgs.push(`<div class="msg warn">The official ${o.name} has fatal ${ov.fatal}; this build gives fatal ${fd}.</div>`);
+    if (ov.thrown && S.tr.includes('thrown') && +ov.thrown !== 20) msgs.push(`<div class="msg warn">The official ${o.name} is thrown ${ov.thrown} feet; the builder's thrown trait is always 20 feet.</div>`);
   }
   $('oMsgs').innerHTML = msgs.join('');
   const nm = S.name || 'Unnamed weapon';
@@ -990,14 +995,14 @@ function render() {
   const kind = `${S.cat[0].toUpperCase() + S.cat.slice(1)} ${ranged ? 'ranged' : 'melee'} weapon`;
   const dmg = `1${r.left < 0 ? '?' : r.die} ${DTN[S.dtype]}`;
   $('oDmg').innerHTML = `<b>${kind}</b>; <b>Damage</b> ${dmg}${S.tr.includes('two-hand') ? ` (1${DIES[Math.min(4, r.idx + 2)]} in two hands)` : ''}`;
-  const rangeTxt = ranged ? `<b>Range</b> ${S.range} feet; <b>Reload</b> ${S.del === 'bow' ? 0 : S.reload2 ? 2 : 1}` : S.v.thrown ? `<b>Range</b> ${S.v.thrown} feet (thrown)` : '';
+  const rangeTxt = ranged ? `<b>Range</b> ${S.range} feet; <b>Reload</b> ${S.del === 'bow' ? 0 : S.reload2 ? 2 : 1}` : S.tr.includes('thrown') ? '<b>Range</b> 20 feet (thrown)' : '';
   $('oRange').innerHTML = rangeTxt; $('oRange').style.display = rangeTxt ? '' : 'none';
   const bulk = bulkOf(r), price = priceOf();
   $('oStats').innerHTML = `<b>Hands</b> ${hands}; <b>Bulk</b> ${bulk}; <b>Price</b> ${price}`;
   $('oGroup').innerHTML = `<b>Group</b> ${S.group || '—'}`;
   $('oLines').innerHTML = r.lines.map(([l, n]) => `<div><span>${l}</span><span>${n > 0 ? '+' : n < 0 ? '–' : ''}${Math.abs(n)}</span></div>`).join('')
     + `<div class="tot"><span>Points left → die</span><span>${r.left} → ${r.left < 0 ? '—' : r.die}</span></div>`;
-  lastText = [nm, `${kind}; Damage ${dmg}`, tl.length ? `Traits ${tl.join(', ')}` : '', ranged ? `Range ${S.range} feet; Reload ${S.del === 'bow' ? 0 : S.reload2 ? 2 : 1}` : S.v.thrown ? `Range ${S.v.thrown} feet (thrown)` : '',
+  lastText = [nm, `${kind}; Damage ${dmg}`, tl.length ? `Traits ${tl.join(', ')}` : '', ranged ? `Range ${S.range} feet; Reload ${S.del === 'bow' ? 0 : S.reload2 ? 2 : 1}` : S.tr.includes('thrown') ? 'Range 20 feet (thrown)' : '',
     `Hands ${hands}; Bulk ${bulk}; Price ${price}; Group ${S.group || '—'}${uncommon ? '; Uncommon' : ''}`,
     'Build: ' + r.lines.map(([l, n]) => `${l} ${n > 0 ? '+' : n < 0 ? '–' : ''}${Math.abs(n)}`).join(', ') + ` = ${r.left} points`].filter(Boolean).join('\n');
   EQ.changed('w', S);
@@ -1008,7 +1013,6 @@ const offIn = $('offIn'), offList = $('offList');
 function loadOfficial(w) { EQ.detach('w');
   S = { name: w.name, cat: w.cat, hands: w.del === 'bow' ? 1 : w.hands, del: w.del, range: w.range || null, reload2: !!w.reload2, dtype: w.dtype,
     tr: [...w.tr], v: { ...w.v }, group: w.group, official: w };
-  if (S.v.thrown) S.v.thrown = String(S.v.thrown);
   if (S.v.versatile === S.dtype) delete S.v.versatile;
   offIn.value = ''; offList.hidden = true; update();
 }
@@ -1061,9 +1065,8 @@ const LEVEL = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 1, 6: 2 };
 const sgn = n => (n < 0 ? '–' : '+') + Math.abs(n);
 
 function cost(t, cat) {
-  if (t === 'comfort' || t === 'flexible' || t === 'lightweight') return 1;
+  if (t === 'aquadynamic' || t === 'comfort' || t === 'flexible' || t === 'laminar' || t === 'lightweight') return 1;
   if (t === 'entrench-melee' || t === 'entrench-ranged') return 2;
-  if (t === 'laminar') return cat === 'heavy' ? 1 : 0;
   return 0;
 }
 function allowed(t) {
@@ -1130,7 +1133,12 @@ function update() {
   if (S.dex < C.min) S.dex = C.min;
   S.tr = S.tr.filter(allowed);
   if (!S.dexManual) fitDex();
+  autoBulwark();
   render();
+}
+function autoBulwark() {
+  S.tr = S.tr.filter(t => t !== 'bulwark');
+  if (allowed('bulwark')) S.tr.push('bulwark');
 }
 function fitDex() {
   const C = CAT[S.cat];
@@ -1149,7 +1157,7 @@ function render() {
   for (const l of $('draw').children) { const i = l.querySelector('input'); i.checked = S.draw.includes(i.value); l.querySelector('.c').textContent = '+1'; }
   for (const l of $('traits').children) {
     const i = l.querySelector('input'), t = i.value, ok = allowed(t), c = cost(t, S.cat);
-    i.checked = S.tr.includes(t); i.disabled = !ok; l.classList.toggle('dis', !ok);
+    i.checked = S.tr.includes(t); i.disabled = !ok || t === 'bulwark'; l.classList.toggle('dis', !ok);
     l.querySelector('.c').textContent = c ? '–' + c : '0';
   }
   const acs = []; for (let a = 1; a <= C.max; a++) acs.push([a, sgn(a)]);
